@@ -46,15 +46,65 @@ function ItemCard({ title, image, description, meta, action }) {
 
 function ExecutiveTeam() {
   const { data, loading, error } = useLoad(getExecutives, []);
-  const members = Array.isArray(data) ? data.filter((person) => person.is_active !== false) : [];
+
+  const members = Array.isArray(data)
+    ? data
+        .filter((person) => person.is_active !== false)
+        .sort((a, b) => (a.display_order ?? 0) - (b.display_order ?? 0))
+    : [];
+
   if (loading || error || !members.length) return null;
-  return <section className="page-section executive-public-section">
-    <SectionTitle eyebrow="LEADERSHIP" title="Executive Council" centered />
-    <div className="executive-public-grid">{members.map((person) => <article key={person.id}>
-      {person.photo_url ? <img src={person.photo_url} alt={person.name} loading="lazy" /> : <div className="executive-public-placeholder">{String(person.name || 'M').split(' ').map((part) => part[0]).slice(0,2).join('')}</div>}
-      <h3>{person.name}</h3><p>{person.title}</p>
-    </article>)}</div>
-  </section>;
+
+  return (
+    <section className="page-section executive-public-section">
+      <SectionTitle
+        eyebrow="LEADERSHIP"
+        title="Executive Council"
+        centered
+      />
+
+      <div className="executive-public-grid">
+        {members.map((person) => (
+          <article key={person.id}>
+            {person.photo_url ? (
+              <img
+                src={person.photo_url}
+                alt={person.name}
+                loading="lazy"
+              />
+            ) : (
+              <div className="executive-public-placeholder">
+                {String(person.name || 'M')
+                  .split(' ')
+                  .map((part) => part[0])
+                  .slice(0, 2)
+                  .join('')}
+              </div>
+            )}
+
+            <h3>{person.name}</h3>
+            <p className="executive-public-title">{person.title}</p>
+
+            {person.department && (
+              <p className="executive-public-detail">
+                Department: {person.department}
+              </p>
+            )}
+
+            {person.level && (
+              <p className="executive-public-detail">
+                Level: {person.level}
+              </p>
+            )}
+
+            {person.bio && (
+              <p className="executive-public-bio">{person.bio}</p>
+            )}
+          </article>
+        ))}
+      </div>
+    </section>
+  );
 }
 
 export function AboutPage() {
