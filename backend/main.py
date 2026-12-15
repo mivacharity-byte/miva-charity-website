@@ -1,4 +1,3 @@
-
 from fastapi import FastAPI
 
 from routers.auth import router as auth_router
@@ -9,10 +8,9 @@ from routers.executives import router as executives_router
 from routers.gallery import router as gallery_router
 from routers.resources import router as resources_router
 from routers.site_content import router as site_content_router
-
+from routers.uploads import router as uploads_router
 
 app = FastAPI(title="Miva Charity & Volunteering Club API")
-
 
 # Register API routers.
 app.include_router(auth_router)
@@ -23,19 +21,14 @@ app.include_router(executives_router)
 app.include_router(gallery_router)
 app.include_router(resources_router)
 app.include_router(site_content_router)
+app.include_router(uploads_router)
 
 
-# Root endpoint.
 @app.get("/")
 def root():
-    return {
-        "message": "Miva Charity & Volunteering Club API"
-    }
+    return {"message": "Miva Charity & Volunteering Club API"}
 
 
-# Health check endpoint.
 @app.get("/health")
 def health_check():
-    return {
-        "status": "healthy"
-    }
+    return {"status": "healthy"}
