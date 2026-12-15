@@ -403,3 +403,141 @@ button { font: inherit; }
 
 /* Upload controls and legal policy editor */
 .admin-upload-current{display:block;margin-top:10px}.admin-upload-current img{display:block;max-width:220px;max-height:160px;object-fit:cover;border-radius:10px;margin-top:8px}.admin-editor label small{display:block;margin-top:6px;color:#68736f;font-weight:400}.legal-copy p{white-space:pre-wrap;line-height:1.85;margin:0 0 1.25rem}.admin-editor input[type=file]{padding:12px;border:1px dashed #b7c9c1;border-radius:10px;background:#f8fbf9;width:100%}
+
+/* Public executive council details */
+.executive-public-grid .executive-public-title {
+  margin-bottom: 10px;
+  color: #d49a25;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.executive-public-grid .executive-public-detail {
+  margin: 4px 0;
+  color: #657084;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.executive-public-grid .executive-public-bio {
+  max-width: 280px;
+  margin: 12px auto 0;
+  color: #536074;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.7;
+}
+
+
+/* Executive management interface */
+.executive-message {
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.executive-message.error {
+  background: #fff0f0;
+  color: #b42318;
+}
+
+.executive-message.success {
+  background: #ecfdf3;
+  color: #027a48;
+}
+
+.executive-session-controls,
+.executive-session-actions,
+.executive-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.executive-session-controls {
+  justify-content: space-between;
+}
+
+.executive-session-controls label,
+.executive-new-session label,
+.executive-member-form label {
+  display: grid;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.executive-session-controls select,
+.executive-new-session input:not([type="checkbox"]),
+.executive-member-form input:not([type="checkbox"]),
+.executive-member-form textarea {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #dce3df;
+  border-radius: 7px;
+  font: inherit;
+}
+
+.executive-new-session,
+.executive-member-form {
+  display: grid;
+  gap: 18px;
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid #e9eeeb;
+}
+
+.executive-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.executive-checkbox {
+  display: flex !important;
+  align-items: center;
+  gap: 9px !important;
+}
+
+.executive-photo-field img {
+  width: 100px;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.executive-row-actions button {
+  padding: 7px 12px;
+  border: 1px solid #dce3df;
+  border-radius: 6px;
+  background: white;
+  cursor: pointer;
+}
+
+.executive-member-details {
+  display: grid;
+  gap: 4px;
+}
+
+.executive-current-label {
+  color: #027a48;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  .executive-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .executive-session-controls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .executive-row-actions {
+    flex-wrap: wrap;
+  }
+}

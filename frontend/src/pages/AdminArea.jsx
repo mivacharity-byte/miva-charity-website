@@ -6,6 +6,7 @@ import {
   createGalleryItem, updateGalleryItem, deleteGalleryItem, createResource, updateResource, deleteResource,
   getExecutives, getExecutiveSessions, getSiteContent, createSiteContent, updateSiteContent, uploadImage, uploadResourceFile,
 } from '../api/services.js';
+import ExecutiveManagement from './ExecutiveManagement.jsx';
 
 const NAV = [
   ['Dashboard','/admin','▦'],['News','/admin/news','▤'],['Events','/admin/events','▣'],
@@ -116,9 +117,8 @@ function EditorRoutes(){
  <Route path="resources/:id/edit" element={<AdminEditor type="Resource" back="/admin/resources" fields={resourceFields} load={async id=>(await getResources()).find(x=>String(x.id)===id)||Promise.reject(new Error('Resource not found'))} save={(id,p)=>updateResource(id,p)}/>}/>
  </Routes>;
 }
-function AdminExecutives(){
- const {data,loading,error,reload}=useAdminData(getExecutives);
- return <><AdminPageHead crumb="Executives" title="Executives" subtitle="Manage the leadership team shown on the About page."/><section className="admin-panel"><div className="admin-panel-head"><div><h2>Leadership roster</h2><p>Current executives returned by the website API.</p></div><span>{data.length} members</span></div>{error?<Notice kind="error">{error}</Notice>:loading?<p className="admin-muted">Loading executives…</p>:data.length?<div className="admin-executive-list">{data.map((x,i)=><div key={x.id}><span className="admin-order">{i+1}</span>{x.photo_url?<img src={x.photo_url} alt=""/>:<span className="admin-avatar">{(x.name||'M').split(' ').map(y=>y[0]).slice(0,2).join('')}</span>}<div><strong>{x.name}</strong><small>{x.title}</small></div><span className="admin-status published">{x.is_active===false?'Inactive':'Active'}</span></div>)}</div>:<p className="admin-muted">No executive records are available.</p>}</section></>;
+function AdminExecutives() {
+  return <ExecutiveManagement />;
 }
 function AdminSettings({user}){
  const name=user?.full_name||user?.name||''; const email=user?.email||''; const role=user?.role||'Administrator';

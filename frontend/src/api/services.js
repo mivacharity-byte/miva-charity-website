@@ -26,6 +26,44 @@ async function uploadFile(endpoint, file) {
 export const getExecutives = () => apiRequest('/api/executives/current');
 export const getExecutiveSessions = () => apiRequest('/api/executive-sessions/');
 
+// Executive management — admin operations
+export const getAllExecutives = () =>
+  apiRequest('/api/executives/admin/all');
+
+export const createExecutive = (payload) =>
+  apiRequest('/api/executives/', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+
+export const updateExecutive = (id, payload) =>
+  apiRequest(`/api/executives/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+
+export const deleteExecutive = (id) =>
+  apiRequest(`/api/executives/${id}`, {
+    method: 'DELETE',
+  });
+
+// Academic session management
+export const createExecutiveSession = (payload) =>
+  apiRequest('/api/executive-sessions/', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+
+export const updateExecutiveSession = (id, payload) =>
+  apiRequest(`/api/executive-sessions/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+
+export const deleteExecutiveSession = (id) =>
+  apiRequest(`/api/executive-sessions/${id}`, {
+    method: 'DELETE',
+  });
 export async function loginAdmin(email, password) {
   const form = new URLSearchParams();
   form.set('username', email);
