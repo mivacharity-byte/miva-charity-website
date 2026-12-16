@@ -754,9 +754,17 @@ function AdminList({
   );
 }
 
+/*
+ * Admin editor
+ *
+ * News publication dates are stored by the API as a datetime, but an HTML
+ * date input expects YYYY-MM-DD. We convert the value when loading the
+ * article and send the selected date back as YYYY-MM-DD when saving.
+ */
 function AdminEditor({ type, load, save, back, fields }) {
   const { id } = useParams();
   const edit = Boolean(id);
+  const isNews = type === 'News post';
 
   const [form, setForm] = useState({ status: 'published' });
   const [loading, setLoading] = useState(edit);
@@ -766,16 +774,71 @@ function AdminEditor({ type, load, save, back, fields }) {
   const [uploadNote, setUploadNote] = useState('');
 
   useEffect(() => {
-    if (!edit) return;
+    let active = true;
 
-    load(id)
-      .then((d) => setForm({ ...d }))
-      .catch((e) => setError(e.message))
-      .finally(() => setLoading(false));
+    if (!edit) {
+      setLoading(false);
+      return () => {
+        active = false;
+      };
+    }
+
+    setLoading(true);
+    setError('');
+
+    async function loadRecord() {
+      try {
+        if (typeof load !== 'function') {
+          throw new Error(`Unable to load this ${type.toLowerCase()}.`);
+        }
+
+        const record = await load(id);
+
+        if (!record) {
+          throw new Error(`${type} not found.`);
+        }
+
+        if (!active) return;
+
+        // Convert API datetime values into the YYYY-MM-DD format required
+        // by HTML date inputs. This keeps the saved date prefilled.
+        const normalizedRecord = { ...record };
+
+        fields.forEach((field) => {
+          if (field.type === 'date') {
+            const value = record[field.key];
+
+            normalizedRecord[field.key] = value
+              ? String(value).slice(0, 10)
+              : '';
+          }
+        });
+
+        setForm(normalizedRecord);
+      } catch (err) {
+        if (active) {
+          setError(err.message || `Unable to load ${type.toLowerCase()}.`);
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadRecord();
+
+    return () => {
+      active = false;
+    };
   }, [id]);
 
-  const set = (k, v) =>
-    setForm((f) => ({ ...f, [k]: v }));
+  const set = (key, value) => {
+    setForm((current) => ({
+      ...current,
+      [key]: value,
+    }));
+  };
 
   async function handleFile(field, file) {
     if (!file) return;
@@ -790,12 +853,18 @@ function AdminEditor({ type, load, save, back, fields }) {
           ? await uploadImage(file)
           : await uploadResourceFile(file);
 
-      set(field, result.secure_url || result.url);
+      const uploadedUrl = result.secure_url || result.url;
+
+      if (!uploadedUrl) {
+        throw new Error('The upload completed but no file URL was returned.');
+      }
+
+      set(field, uploadedUrl);
       setUploadNote(`Uploaded: ${file.name}`);
-    } catch (e) {
+    } catch (err) {
       setUploadNote('');
       setError(
-        e.message ||
+        err.message ||
           'Upload failed. Check the API deployment and try again.'
       );
     } finally {
@@ -803,16 +872,56 @@ function AdminEditor({ type, load, save, back, fields }) {
     }
   }
 
-  async function submit(e) {
-    e.preventDefault();
-    setBusy(true);
+  async function submit(event) {
+    event.preventDefault();
+
+    if (busy || uploading) return;
+
     setError('');
 
+    if (
+      isNews &&
+      form.status === 'published' &&
+      !form.published_at
+    ) {
+      setError(
+        'Choose a publication date before publishing this news post.'
+      );
+      return;
+    }
+
+    if (isNews && form.published_at) {
+      const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+
+      if (!datePattern.test(form.published_at)) {
+        setError('Enter a valid publication date.');
+        return;
+      }
+    }
+
+    setBusy(true);
+
     try {
-      await save(edit ? id : null, form);
-      window.location.href = back;
-    } catch (e) {
-      setError(e.message || 'Unable to save.');
+      let payload = { ...form };
+
+      if (isNews) {
+        /*
+         * Send the manually selected date to the backend.
+         * Do not generate a new date from the current time.
+         * When the article is a draft and has no date, send null.
+         */
+        payload = {
+          ...payload,
+          published_at: form.published_at || null,
+        };
+      }
+
+      // Navigate away after the API confirms the save succeeded.
+      // A successful save may legitimately return undefined.
+      await save(edit ? id : null, payload);
+      window.location.assign(back);
+    } catch (err) {
+      setError(err.message || 'Unable to save. Please try again.');
     } finally {
       setBusy(false);
     }
@@ -835,50 +944,57 @@ function AdminEditor({ type, load, save, back, fields }) {
         >
           <Notice kind="error">{error}</Notice>
 
-          {fields.map((f) => (
+          {fields.map((field) => (
             <label
-              key={f.key}
-              className={f.wide ? 'wide' : ''}
+              key={field.key}
+              className={field.wide ? 'wide' : ''}
             >
-              {f.label}
+              {field.label}
 
-              {f.type === 'textarea' ? (
+              {field.type === 'textarea' ? (
                 <textarea
-                  rows={f.rows || 5}
-                  value={form[f.key] || ''}
-                  onChange={(e) => set(f.key, e.target.value)}
-                  required={f.required}
+                  rows={field.rows || 5}
+                  value={form[field.key] || ''}
+                  onChange={(event) =>
+                    set(field.key, event.target.value)
+                  }
+                  required={field.required}
                 />
-              ) : f.type === 'select' ? (
+              ) : field.type === 'select' ? (
                 <select
-                  value={form[f.key] ?? f.options[0]}
-                  onChange={(e) => set(f.key, e.target.value)}
+                  value={form[field.key] ?? field.options[0]}
+                  onChange={(event) =>
+                    set(field.key, event.target.value)
+                  }
                 >
-                  {f.options.map((o) => (
-                    <option key={o}>{o}</option>
+                  {field.options.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
                   ))}
                 </select>
-              ) : f.type === 'file' ? (
+              ) : field.type === 'file' ? (
                 <>
                   <input
                     type="file"
-                    accept={f.accept}
-                    onChange={(e) =>
-                      handleFile(f.key, e.target.files?.[0])
+                    accept={field.accept}
+                    onChange={(event) =>
+                      handleFile(field.key, event.target.files?.[0])
                     }
                     disabled={uploading}
+                    required={field.required && !form[field.key]}
                   />
 
-                  {form[f.key] && (
+                  {form[field.key] && (
                     <small className="admin-upload-current">
-                      {f.key === 'image_url' ? (
+                      {field.key === 'image_url' ? (
                         <img
-                          src={form[f.key]}
+                          src={form[field.key]}
                           alt="Selected upload preview"
                         />
                       ) : (
                         <a
-                          href={form[f.key]}
+                          href={form[field.key]}
                           target="_blank"
                           rel="noreferrer"
                         >
@@ -892,11 +1008,13 @@ function AdminEditor({ type, load, save, back, fields }) {
                 </>
               ) : (
                 <input
-                  type={f.type || 'text'}
-                  value={form[f.key] || ''}
-                  onChange={(e) => set(f.key, e.target.value)}
-                  required={f.required}
-                  placeholder={f.placeholder || ''}
+                  type={field.type || 'text'}
+                  value={form[field.key] ?? ''}
+                  onChange={(event) =>
+                    set(field.key, event.target.value)
+                  }
+                  required={field.required}
+                  placeholder={field.placeholder || ''}
                 />
               )}
             </label>
@@ -912,6 +1030,7 @@ function AdminEditor({ type, load, save, back, fields }) {
 
             <button
               className="admin-primary"
+              type="submit"
               disabled={busy || uploading}
             >
               {uploading
@@ -958,6 +1077,12 @@ const newsFields = [
     type: 'textarea',
     wide: true,
     rows: 10,
+  },
+  {
+    key: 'published_at',
+    label: 'Publication date *',
+    type: 'date',
+    wide: true,
   },
   { key: 'image_url', label: 'Cover image URL', wide: true },
   {
@@ -1183,7 +1308,11 @@ function AdminLegalPages() {
 
         {!loading && (
           <div className="admin-editor-actions">
-            <button className="admin-primary" disabled={busy}>
+            <button
+              className="admin-primary"
+              type="submit"
+              disabled={busy}
+            >
               {busy ? 'Saving…' : 'Save Legal Pages'}
             </button>
           </div>
@@ -1346,8 +1475,6 @@ function AdminContactSettings() {
           'Unable to save all contact settings. Please try again.'
       );
 
-      // Reload records so that any successfully created settings
-      // are recognised if the administrator retries the save.
       await refresh();
     } finally {
       setBusy(false);
@@ -1416,134 +1543,6 @@ function AdminContactSettings() {
         )}
       </form>
     </>
-  );
-}
-
-function EditorRoutes() {
-  return (
-    <Routes>
-      <Route
-        path="events/new"
-        element={
-          <AdminEditor
-            type="Event"
-            back="/admin/events"
-            fields={eventFields}
-            save={(_, p) => createEvent(p)}
-          />
-        }
-      />
-
-      <Route
-        path="events/:id/edit"
-        element={
-          <AdminEditor
-            type="Event"
-            back="/admin/events"
-            fields={eventFields}
-            load={async (id) =>
-              (await getEvents()).find((x) => String(x.id) === id) ||
-              Promise.reject(new Error('Event not found'))
-            }
-            save={(id, p) => updateEvent(id, p)}
-          />
-        }
-      />
-
-      <Route
-        path="news/new"
-        element={
-          <AdminEditor
-            type="News post"
-            back="/admin/news"
-            fields={newsFields}
-            save={(_, p) => createNews(p)}
-          />
-        }
-      />
-
-      <Route
-        path="news/:id/edit"
-        element={
-          <AdminEditor
-            type="News post"
-            back="/admin/news"
-            fields={newsFields}
-            load={async (id) =>
-              (await getNews()).find((x) => String(x.id) === id) ||
-              Promise.reject(new Error('Post not found'))
-            }
-            save={(id, p) => updateNews(id, p)}
-          />
-        }
-      />
-
-      <Route
-        path="gallery/new"
-        element={
-          <AdminEditor
-            type="Gallery photo"
-            back="/admin/gallery"
-            fields={galleryFields}
-            save={(_, p) =>
-              createGalleryItem({
-                ...p,
-                is_featured: p.is_featured === 'true',
-              })
-            }
-          />
-        }
-      />
-
-      <Route
-        path="gallery/:id/edit"
-        element={
-          <AdminEditor
-            type="Gallery photo"
-            back="/admin/gallery"
-            fields={galleryFields}
-            load={async (id) =>
-              (await getGallery()).find((x) => String(x.id) === id) ||
-              Promise.reject(new Error('Photo not found'))
-            }
-            save={(id, p) =>
-              updateGalleryItem(id, {
-                ...p,
-                is_featured: p.is_featured === 'true',
-              })
-            }
-          />
-        }
-      />
-
-      <Route
-        path="resources/new"
-        element={
-          <AdminEditor
-            type="Resource"
-            back="/admin/resources"
-            fields={resourceFields}
-            save={(_, p) => createResource(p)}
-          />
-        }
-      />
-
-      <Route
-        path="resources/:id/edit"
-        element={
-          <AdminEditor
-            type="Resource"
-            back="/admin/resources"
-            fields={resourceFields}
-            load={async (id) =>
-              (await getResources()).find((x) => String(x.id) === id) ||
-              Promise.reject(new Error('Resource not found'))
-            }
-            save={(id, p) => updateResource(id, p)}
-          />
-        }
-      />
-    </Routes>
   );
 }
 
@@ -1813,7 +1812,7 @@ export default function AdminArea() {
               type="Event"
               back="/admin/events"
               fields={eventFields}
-              save={(_, p) => createEvent(p)}
+              save={(_, payload) => createEvent(payload)}
             />
           }
         />
@@ -1829,7 +1828,7 @@ export default function AdminArea() {
                 (await getEvents()).find((x) => String(x.id) === id) ||
                 Promise.reject(new Error('Event not found'))
               }
-              save={(id, p) => updateEvent(id, p)}
+              save={(id, payload) => updateEvent(id, payload)}
             />
           }
         />
@@ -1841,7 +1840,7 @@ export default function AdminArea() {
               type="News post"
               back="/admin/news"
               fields={newsFields}
-              save={(_, p) => createNews(p)}
+              save={(_, payload) => createNews(payload)}
             />
           }
         />
@@ -1857,7 +1856,7 @@ export default function AdminArea() {
                 (await getNews()).find((x) => String(x.id) === id) ||
                 Promise.reject(new Error('Post not found'))
               }
-              save={(id, p) => updateNews(id, p)}
+              save={(id, payload) => updateNews(id, payload)}
             />
           }
         />
@@ -1869,10 +1868,10 @@ export default function AdminArea() {
               type="Gallery photo"
               back="/admin/gallery"
               fields={galleryFields}
-              save={(_, p) =>
+              save={(_, payload) =>
                 createGalleryItem({
-                  ...p,
-                  is_featured: p.is_featured === 'true',
+                  ...payload,
+                  is_featured: payload.is_featured === 'true',
                 })
               }
             />
@@ -1890,10 +1889,10 @@ export default function AdminArea() {
                 (await getGallery()).find((x) => String(x.id) === id) ||
                 Promise.reject(new Error('Photo not found'))
               }
-              save={(id, p) =>
+              save={(id, payload) =>
                 updateGalleryItem(id, {
-                  ...p,
-                  is_featured: p.is_featured === 'true',
+                  ...payload,
+                  is_featured: payload.is_featured === 'true',
                 })
               }
             />
@@ -1907,7 +1906,7 @@ export default function AdminArea() {
               type="Resource"
               back="/admin/resources"
               fields={resourceFields}
-              save={(_, p) => createResource(p)}
+              save={(_, payload) => createResource(payload)}
             />
           }
         />
@@ -1923,7 +1922,7 @@ export default function AdminArea() {
                 (await getResources()).find((x) => String(x.id) === id) ||
                 Promise.reject(new Error('Resource not found'))
               }
-              save={(id, p) => updateResource(id, p)}
+              save={(id, payload) => updateResource(id, payload)}
             />
           }
         />
