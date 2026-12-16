@@ -564,6 +564,7 @@ function AdminList({
   fields,
   remove,
   editPath,
+  extraAction,
 }) {
   const { data, loading, error, reload } = useAdminData(loader);
 
@@ -612,19 +613,22 @@ function AdminList({
             : `Manage your ${type.toLowerCase()} on the public website.`
         }
         action={
-          <Link
-            className="admin-primary admin-link-button"
-            to={createPath}
-          >
-            ＋{' '}
-            {type === 'News'
-              ? 'Create News Post'
-              : type === 'Events'
-                ? 'Create Event'
-                : type === 'Gallery'
-                  ? 'Upload Photos'
-                  : 'Add Resource'}
-          </Link>
+          <>
+            {extraAction}
+            <Link
+              className="admin-primary admin-link-button"
+              to={createPath}
+            >
+              ＋{' '}
+              {type === 'News'
+                ? 'Create News Post'
+                : type === 'Events'
+                  ? 'Create Event'
+                  : type === 'Gallery'
+                    ? 'Upload One Photo'
+                    : 'Add Resource'}
+            </Link>
+          </>
         }
       />
 
@@ -929,24 +933,57 @@ function AdminEditor({ type, load, save, back, fields }) {
   );
 }
 
+
 const eventFields = [
-  { key: 'title', label: 'Event title *', required: true },
+  {
+    key: 'title',
+    label: 'Event title *',
+    required: true,
+  },
   {
     key: 'description',
     label: 'Short description',
     type: 'textarea',
     wide: true,
   },
-  { key: 'date', label: 'Date *', type: 'date', required: true },
-  { key: 'time', label: 'Start time', type: 'time' },
-  { key: 'location', label: 'Venue *', required: true },
-  { key: 'registration_url', label: 'Registration URL' },
-  { key: 'image_url', label: 'Cover image URL', wide: true },
+  {
+    key: 'date',
+    label: 'Date *',
+    type: 'date',
+    required: true,
+  },
+  {
+    key: 'time',
+    label: 'Start time',
+    type: 'time',
+  },
+  {
+    key: 'location',
+    label: 'Venue *',
+    required: true,
+  },
+  {
+    key: 'registration_url',
+    label: 'Registration URL',
+  },
+  {
+    key: 'image_url',
+    label: 'Upload event cover image',
+    type: 'file',
+    accept: 'image/jpeg,image/png,image/webp',
+    wide: true,
+  },
   {
     key: 'status',
     label: 'Status',
     type: 'select',
-    options: ['draft', 'upcoming', 'ongoing', 'completed', 'cancelled'],
+    options: [
+      'draft',
+      'upcoming',
+      'ongoing',
+      'completed',
+      'cancelled',
+    ],
   },
 ];
 
@@ -959,7 +996,13 @@ const newsFields = [
     wide: true,
     rows: 10,
   },
-  { key: 'image_url', label: 'Cover image URL', wide: true },
+  {
+    key: 'image_url',
+    label: 'Upload news cover image',
+    type: 'file',
+    accept: 'image/jpeg,image/png,image/webp',
+    wide: true,
+  },
   {
     key: 'status',
     label: 'Status',
@@ -1047,7 +1090,366 @@ function AdminGallery() {
       createPath="/admin/gallery/new"
       editPath={(id) => `/admin/gallery/${id}/edit`}
       remove={deleteGalleryItem}
+      extraAction={
+        <Link
+          className="admin-secondary admin-link-button"
+          to="/admin/gallery/bulk"
+        >
+          ＋ Bulk Upload
+        </Link>
+      }
     />
+  );
+}
+
+const MAX_IMAGE_SIZE = 8 * 1024 * 1024;
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const ALLOWED_IMAGE_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp'];
+
+function fileIsAllowedImage(file) {
+  const lowerName = file.name.toLowerCase();
+  return (
+    ALLOWED_IMAGE_TYPES.includes(file.type) ||
+    ALLOWED_IMAGE_EXTENSIONS.some((extension) => lowerName.endsWith(extension))
+  );
+}
+
+function readFilePreview(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error(`Could not preview ${file.name}.`));
+    reader.readAsDataURL(file);
+  });
+}
+
+function AdminGalleryBulkUpload() {
+  const navigate = useNavigate();
+  const [album, setAlbum] = useState('');
+  const [description, setDescription] = useState('');
+  const [items, setItems] = useState([]);
+  const [selectionErrors, setSelectionErrors] = useState([]);
+  const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState({ completed: 0, total: 0 });
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+
+  async function selectFiles(event) {
+    const selectedFiles = Array.from(event.target.files || []);
+    event.target.value = '';
+    setSelectionErrors([]);
+    setError('');
+    setMessage('');
+
+    const accepted = [];
+    const rejected = [];
+
+    for (const file of selectedFiles) {
+      if (!fileIsAllowedImage(file)) {
+        rejected.push(`${file.name}: use JPG, JPEG, PNG or WebP.`);
+        continue;
+      }
+      if (file.size > MAX_IMAGE_SIZE) {
+        rejected.push(`${file.name}: file exceeds the 8 MB limit.`);
+        continue;
+      }
+
+      try {
+        const preview = await readFilePreview(file);
+        const title = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+        accepted.push({
+          id: `${file.name}-${file.lastModified}-${Math.random()}`,
+          file,
+          preview,
+          title,
+          status: 'ready',
+          itemError: '',
+        });
+      } catch (previewError) {
+        rejected.push(previewError.message);
+      }
+    }
+
+    if (accepted.length) {
+      setItems((current) => [...current, ...accepted]);
+    }
+    setSelectionErrors(rejected);
+  }
+
+  function updateItem(id, changes) {
+    setItems((current) =>
+      current.map((item) => item.id === id ? { ...item, ...changes } : item)
+    );
+  }
+
+  function removeItem(id) {
+    if (busy) return;
+    setItems((current) => current.filter((item) => item.id !== id));
+  }
+
+  async function uploadAll() {
+    const cleanAlbum = album.trim();
+    if (!cleanAlbum) {
+      setError('Enter an album name before uploading.');
+      return;
+    }
+
+    const pending = items.filter((item) => item.status !== 'uploaded');
+    if (!pending.length) {
+      setMessage('All selected photos have already been uploaded.');
+      return;
+    }
+
+    setBusy(true);
+    setError('');
+    setMessage('');
+    setProgress({ completed: 0, total: pending.length });
+
+    let succeeded = 0;
+    let failed = 0;
+
+    for (let index = 0; index < pending.length; index += 1) {
+      const item = pending[index];
+      updateItem(item.id, { status: 'uploading', itemError: '' });
+
+      try {
+        const uploaded = await uploadImage(item.file);
+        const imageUrl = uploaded?.secure_url || uploaded?.url;
+        if (!imageUrl) {
+          throw new Error('The image service did not return an image URL.');
+        }
+
+        await createGalleryItem({
+          title: item.title.trim() || item.file.name,
+          description: description.trim(),
+          image_url: imageUrl,
+          album: cleanAlbum,
+          is_featured: false,
+        });
+
+        succeeded += 1;
+        updateItem(item.id, { status: 'uploaded', itemError: '' });
+      } catch (uploadError) {
+        failed += 1;
+        updateItem(item.id, {
+          status: 'failed',
+          itemError: uploadError.message || 'Upload failed.',
+        });
+      }
+
+      setProgress({ completed: index + 1, total: pending.length });
+    }
+
+    setBusy(false);
+    if (failed) {
+      setMessage(
+        `${succeeded} photo(s) uploaded successfully; ${failed} failed. Successful photos are already saved. You can retry the failed ones.`
+      );
+    } else {
+      setMessage(`${succeeded} photo(s) uploaded successfully to "${cleanAlbum}".`);
+    }
+  }
+
+  const pendingCount = items.filter((item) => item.status !== 'uploaded').length;
+  const uploadedCount = items.filter((item) => item.status === 'uploaded').length;
+
+  return (
+    <>
+      <AdminPageHead
+        crumb="Gallery / Bulk Upload"
+        title="Bulk Upload Photos"
+        subtitle="Upload several pictures into one gallery album. Each picture becomes its own gallery entry."
+        action={
+          <Link className="admin-secondary admin-link-button" to="/admin/gallery">
+            ← Back to Gallery
+          </Link>
+        }
+      />
+
+      <section className="admin-panel" style={{ padding: 24 }}>
+        <div className="admin-editor" style={{ margin: 0 }}>
+          <label>
+            Album name *
+            <input
+              value={album}
+              onChange={(event) => setAlbum(event.target.value)}
+              placeholder="e.g. Pad A Girl Outreach – December 2026"
+              required
+              disabled={busy}
+            />
+          </label>
+
+          <label className="wide">
+            Shared description (optional)
+            <textarea
+              rows={3}
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+              placeholder="A short description shared by all photos in this upload."
+              disabled={busy}
+            />
+          </label>
+
+          <label className="wide">
+            Select pictures *
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+              multiple
+              onChange={selectFiles}
+              disabled={busy}
+            />
+            <small>JPG, JPEG, PNG or WebP. Maximum 8 MB per image.</small>
+          </label>
+        </div>
+
+        <Notice kind="error">{error}</Notice>
+        {selectionErrors.map((itemError) => (
+          <Notice kind="error" key={itemError}>{itemError}</Notice>
+        ))}
+        <Notice>{message}</Notice>
+
+        {items.length > 0 && (
+          <>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: 12,
+                flexWrap: 'wrap',
+                margin: '22px 0 14px',
+              }}
+            >
+              <div>
+                <strong>{items.length} selected</strong>
+                <small style={{ display: 'block', color: '#64748b', marginTop: 4 }}>
+                  {uploadedCount} uploaded · {pendingCount} remaining
+                </small>
+              </div>
+              <button
+                type="button"
+                className="admin-primary"
+                onClick={uploadAll}
+                disabled={busy || !pendingCount || !album.trim()}
+              >
+                {busy
+                  ? `Uploading ${progress.completed} of ${progress.total}…`
+                  : pendingCount
+                    ? `Upload ${pendingCount} Photo(s)`
+                    : 'All Photos Uploaded'}
+              </button>
+            </div>
+
+            {busy && (
+              <div
+                role="status"
+                style={{
+                  height: 8,
+                  background: '#e2e8f0',
+                  borderRadius: 20,
+                  overflow: 'hidden',
+                  marginBottom: 18,
+                }}
+              >
+                <div
+                  style={{
+                    height: '100%',
+                    width: `${progress.total ? (progress.completed / progress.total) * 100 : 0}%`,
+                    background: '#0b8f64',
+                    transition: 'width 180ms ease',
+                  }}
+                />
+              </div>
+            )}
+
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))',
+                gap: 16,
+              }}
+            >
+              {items.map((item) => (
+                <article
+                  key={item.id}
+                  style={{
+                    border: '1px solid #e2e8f0',
+                    borderRadius: 12,
+                    padding: 12,
+                    minWidth: 0,
+                  }}
+                >
+                  <img
+                    src={item.preview}
+                    alt={item.title}
+                    style={{
+                      width: '100%',
+                      height: 145,
+                      objectFit: 'cover',
+                      borderRadius: 8,
+                      display: 'block',
+                      marginBottom: 10,
+                    }}
+                  />
+                  <label style={{ display: 'block' }}>
+                    Photo title
+                    <input
+                      value={item.title}
+                      onChange={(event) => updateItem(item.id, { title: event.target.value })}
+                      disabled={busy || item.status === 'uploaded'}
+                    />
+                  </label>
+                  <div style={{ marginTop: 8, fontSize: 13 }}>
+                    {item.status === 'uploaded' ? (
+                      <span style={{ color: '#087443' }}>✓ Uploaded</span>
+                    ) : item.status === 'uploading' ? (
+                      <span>Uploading…</span>
+                    ) : item.status === 'failed' ? (
+                      <span style={{ color: '#b42318' }}>Failed: {item.itemError}</span>
+                    ) : (
+                      <span style={{ color: '#64748b' }}>Ready to upload</span>
+                    )}
+                  </div>
+                  {item.status !== 'uploaded' && !busy && (
+                    <button
+                      type="button"
+                      className="admin-secondary"
+                      onClick={() => removeItem(item.id)}
+                      style={{ marginTop: 10 }}
+                    >
+                      Remove
+                    </button>
+                  )}
+                </article>
+              ))}
+            </div>
+          </>
+        )}
+
+        {items.length === 0 && (
+          <div className="admin-empty" style={{ marginTop: 20 }}>
+            <strong>No pictures selected yet</strong>
+            <p>Choose multiple images above to preview them before uploading.</p>
+          </div>
+        )}
+
+        <div className="admin-editor-actions" style={{ marginTop: 24 }}>
+          <Link className="admin-secondary admin-link-button" to="/admin/gallery">
+            Cancel
+          </Link>
+          {uploadedCount > 0 && pendingCount === 0 && (
+            <button
+              type="button"
+              className="admin-primary"
+              onClick={() => navigate('/admin/gallery')}
+            >
+              Finish
+            </button>
+          )}
+        </div>
+      </section>
+    </>
   );
 }
 
@@ -1860,6 +2262,11 @@ export default function AdminArea() {
               save={(id, p) => updateNews(id, p)}
             />
           }
+        />
+
+        <Route
+          path="gallery/bulk"
+          element={<AdminGalleryBulkUpload />}
         />
 
         <Route
