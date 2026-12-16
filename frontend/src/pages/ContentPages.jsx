@@ -213,13 +213,70 @@ export function ResourcesPage() {
   </PageFrame>;
 }
 
+
+const DEFAULT_WHATSAPP_URL =
+  'https://chat.whatsapp.com/DXoElTXSSBSDMIMIOYXvtS?s=cl&p=a&iam=2';
+
 export function ContactPage() {
-  return <PageFrame title="Contact" description="">
-    {(content) => <section className="contact-page-grid page-section">
-      <div><span className="eyebrow">EMAIL</span><h2>{content.contact_email || 'hello@mivacharity.org'}</h2><p>General inquiries</p><span className="eyebrow">PHONE</span><h2>{content.contact_phone || '+234 800 000 0000'}</h2><p>{content.contact_hours || 'Mon–Fri, 9am – 5pm'}</p></div>
-      <div><span className="eyebrow">OFFICE</span><h2>{content.contact_address || '14 Adeyemi Street, Surulere'}</h2><p>{content.contact_location || 'Lagos, Nigeria'}</p></div>
-    </section>}
-  </PageFrame>;
+  return (
+    <PageFrame title="Contact" description="">
+      {(content) => {
+        const email = content.contact_email || 'mivacharity@gmail.com';
+        const phone = content.contact_phone || '';
+        const address =
+          content.contact_address || 'MIVA Headquarters';
+        const location = content.contact_location || 'Abuja, Nigeria';
+        const hours = content.contact_hours || '';
+        const whatsappUrl =
+          content.contact_whatsapp_url || DEFAULT_WHATSAPP_URL;
+
+        return (
+          <section className="contact-page-grid page-section">
+            <div>
+              <span className="eyebrow">EMAIL</span>
+              <h2>
+                <a href={`mailto:${email}`}>{email}</a>
+              </h2>
+              <p>General inquiries</p>
+
+              {phone && (
+                <>
+                  <span className="eyebrow">PHONE</span>
+                  <h2>
+                    <a href={`tel:${phone.replace(/[^+\d]/g, '')}`}>
+                      {phone}
+                    </a>
+                  </h2>
+                </>
+              )}
+
+              {hours && (
+                <>
+                  <span className="eyebrow">OFFICE HOURS</span>
+                  <p>{hours}</p>
+                </>
+              )}
+
+              <a
+                className="button button-primary"
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Join Our WhatsApp Community
+              </a>
+            </div>
+
+            <div>
+              <span className="eyebrow">OFFICE</span>
+              <h2>{address}</h2>
+              <p>{location}</p>
+            </div>
+          </section>
+        );
+      }}
+    </PageFrame>
+  );
 }
 
 export function LegalPage({ title, contentKey }) {
