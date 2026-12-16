@@ -1,4 +1,6 @@
+
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from routers.auth import router as auth_router
 from routers.news import router as news_router
@@ -11,6 +13,17 @@ from routers.site_content import router as site_content_router
 from routers.uploads import router as uploads_router
 
 app = FastAPI(title="Miva Charity & Volunteering Club API")
+
+# Allow the deployed Vercel frontend to communicate with this API.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "https://miva-charity-website.vercel.app",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # Register API routers.
 app.include_router(auth_router)
