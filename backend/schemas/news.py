@@ -1,5 +1,4 @@
-﻿
-from datetime import datetime
+﻿from datetime import date, datetime
 from typing import Literal
 
 from pydantic import (
@@ -18,6 +17,13 @@ class NewsCreate(BaseModel):
     content: str = Field(min_length=1)
     image_url: str | None = Field(default=None, max_length=500)
     status: NewsStatus = "draft"
+    published_at: date | None = None
+
+    @model_validator(mode="after")
+    def validate_publication_date(self):
+        if self.status == "published" and self.published_at is None:
+            raise ValueError("A publication date is required for published news")
+        return self
 
 
 class NewsUpdate(BaseModel):
@@ -25,6 +31,7 @@ class NewsUpdate(BaseModel):
     content: str | None = Field(default=None, min_length=1)
     image_url: str | None = Field(default=None, max_length=500)
     status: NewsStatus | None = None
+    published_at: date | None = None
 
     @model_validator(mode="after")
     def validate_required_fields(self):

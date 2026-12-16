@@ -1,4 +1,4 @@
-
+﻿
 import { useEffect, useMemo, useState } from 'react';
 import {
   Link,
@@ -46,14 +46,14 @@ const WHATSAPP_GROUP_URL =
   'https://chat.whatsapp.com/DXoElTXSSBSDMIMIOYXvtS?s=cl&p=a&iam=2';
 
 const NAV = [
-  ['Dashboard', '/admin', '▦'],
-  ['News', '/admin/news', '▤'],
-  ['Events', '/admin/events', '▣'],
-  ['Executives', '/admin/executives', '♙'],
-  ['Gallery', '/admin/gallery', '▧'],
-  ['Resources', '/admin/resources', '▱'],
-  ['Contact Settings', '/admin/contact', '✉'],
-  ['Legal Pages', '/admin/legal', '§'],
+  ['Dashboard', '/admin', 'â–¦'],
+  ['News', '/admin/news', 'â–¤'],
+  ['Events', '/admin/events', 'â–£'],
+  ['Executives', '/admin/executives', 'â™™'],
+  ['Gallery', '/admin/gallery', 'â–§'],
+  ['Resources', '/admin/resources', 'â–±'],
+  ['Contact Settings', '/admin/contact', 'âœ‰'],
+  ['Legal Pages', '/admin/legal', 'Â§'],
 ];
 
 const titleCase = (s = '') =>
@@ -111,12 +111,12 @@ function AdminShell({ user, children }) {
 
         <div className="admin-sidebar-bottom">
           <NavLink to="/admin/settings">
-            <span className="admin-nav-icon">⚙</span>
+            <span className="admin-nav-icon">âš™</span>
             Settings
           </NavLink>
 
           <button onClick={signOut}>
-            <span className="admin-nav-icon">↪</span>
+            <span className="admin-nav-icon">â†ª</span>
             Log out
           </button>
         </div>
@@ -128,12 +128,12 @@ function AdminShell({ user, children }) {
             className="admin-mobile-toggle"
             onClick={() => setMobile(!mobile)}
           >
-            ☰
+            â˜°
           </button>
 
           <div className="admin-top-spacer" />
 
-          <span className="admin-notice">♧</span>
+          <span className="admin-notice">â™§</span>
           <span className="admin-avatar">{initials}</span>
 
           <div className="admin-user">
@@ -230,20 +230,20 @@ function AdminDashboard() {
           month: 'short',
           year: 'numeric',
         })
-      : '—';
+      : 'â€”';
 
   return (
     <>
       <AdminPageHead
         crumb="Dashboard"
         title="Dashboard"
-        subtitle="Welcome back. Here’s an overview of your website activity."
+        subtitle="Welcome back. Hereâ€™s an overview of your website activity."
         action={
           <Link
             className="admin-primary admin-link-button"
             to="/admin/events/new"
           >
-            ＋ Create New Event
+            ï¼‹ Create New Event
           </Link>
         }
       />
@@ -251,25 +251,25 @@ function AdminDashboard() {
       <div className="admin-stats">
         <Stat
           label="Active News"
-          value={nw.loading ? '—' : published.length}
+          value={nw.loading ? 'â€”' : published.length}
           detail="Published announcements"
         />
 
         <Stat
           label="Upcoming Events"
-          value={ev.loading ? '—' : upcoming.length}
+          value={ev.loading ? 'â€”' : upcoming.length}
           detail="Scheduled activities"
         />
 
         <Stat
           label="Executives"
-          value={ex.loading ? '—' : ex.data.length}
+          value={ex.loading ? 'â€”' : ex.data.length}
           detail="Current leadership roster"
         />
 
         <Stat
           label="Total Visits"
-          value="—"
+          value="â€”"
           detail="Analytics not connected"
         />
       </div>
@@ -285,14 +285,14 @@ function AdminDashboard() {
             </div>
 
             <Link className="admin-text-link" to="/admin/news">
-              View all →
+              View all â†’
             </Link>
           </div>
 
           {nw.error ? (
             <Notice kind="error">{nw.error}</Notice>
           ) : nw.loading ? (
-            <p className="admin-muted">Loading announcements…</p>
+            <p className="admin-muted">Loading announcementsâ€¦</p>
           ) : published.length ? (
             <div className="admin-table-wrap">
               <table>
@@ -350,14 +350,14 @@ function AdminDashboard() {
             </div>
 
             <Link className="admin-text-link" to="/admin/events">
-              Manage →
+              Manage â†’
             </Link>
           </div>
 
           {ev.error ? (
             <Notice kind="error">{ev.error}</Notice>
           ) : ev.loading ? (
-            <p className="admin-muted">Loading events…</p>
+            <p className="admin-muted">Loading eventsâ€¦</p>
           ) : upcoming.length ? (
             <div className="admin-upcoming-list">
               {upcoming.slice(0, 4).map((x, i) => (
@@ -390,7 +390,7 @@ function AdminDashboard() {
                     to={`/admin/events/${x.id}/edit`}
                     aria-label={`Edit ${x.title}`}
                   >
-                    •••
+                    â€¢â€¢â€¢
                   </Link>
                 </article>
               ))}
@@ -412,22 +412,22 @@ function AdminDashboard() {
 
           <div className="admin-quick-actions admin-quick-actions-grid">
             <Link to="/admin/news/new">
-              <span>＋</span>
+              <span>ï¼‹</span>
               Add News
             </Link>
 
             <Link to="/admin/events/new">
-              <span>＋</span>
+              <span>ï¼‹</span>
               Add Event
             </Link>
 
             <Link to="/admin/gallery/new">
-              <span>＋</span>
+              <span>ï¼‹</span>
               Upload Photo
             </Link>
 
             <Link to="/admin/resources/new">
-              <span>＋</span>
+              <span>ï¼‹</span>
               Add Resource
             </Link>
           </div>
@@ -435,9 +435,9 @@ function AdminDashboard() {
       </div>
 
       <div className="admin-dashboard-footnote">
-        Content summary: {ga.loading ? '…' : ga.data.length} gallery items
-        {' · '}
-        {re.loading ? '…' : re.data.length} resources
+        Content summary: {ga.loading ? 'â€¦' : ga.data.length} gallery items
+        {' Â· '}
+        {re.loading ? 'â€¦' : re.data.length} resources
       </div>
     </>
   );
@@ -541,7 +541,7 @@ function AdminLogin() {
           </div>
 
           <button className="admin-primary" disabled={busy}>
-            {busy ? 'Signing in…' : 'Sign In'}
+            {busy ? 'Signing inâ€¦' : 'Sign In'}
           </button>
 
           <small>
@@ -549,7 +549,7 @@ function AdminLogin() {
           </small>
 
           <Link to="/" className="admin-back-site">
-            ← Back to website
+            â† Back to website
           </Link>
         </form>
       </div>
@@ -619,7 +619,7 @@ function AdminList({
               className="admin-primary admin-link-button"
               to={createPath}
             >
-              ＋{' '}
+              ï¼‹{' '}
               {type === 'News'
                 ? 'Create News Post'
                 : type === 'Events'
@@ -643,7 +643,7 @@ function AdminList({
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={`Search ${type.toLowerCase()}…`}
+            placeholder={`Search ${type.toLowerCase()}â€¦`}
           />
 
           <select aria-label="Sort items" defaultValue="newest">
@@ -657,7 +657,7 @@ function AdminList({
 
         {loading ? (
           <p className="admin-muted">
-            Loading {type.toLowerCase()}…
+            Loading {type.toLowerCase()}â€¦
           </p>
         ) : !filtered.length ? (
           <div className="admin-empty">
@@ -696,7 +696,7 @@ function AdminList({
                         item.date ||
                         item.album ||
                         item.file_url ||
-                        '—'}
+                        'â€”'}
                     </td>
 
                     <td>
@@ -748,7 +748,7 @@ function AdminList({
                 disabled={busy}
                 onClick={del}
               >
-                {busy ? 'Deleting…' : 'Delete'}
+                {busy ? 'Deletingâ€¦' : 'Delete'}
               </button>
             </div>
           </div>
@@ -758,9 +758,17 @@ function AdminList({
   );
 }
 
+/*
+ * Admin editor
+ *
+ * News publication dates are stored by the API as a datetime, but an HTML
+ * date input expects YYYY-MM-DD. We convert the value when loading the
+ * article and send the selected date back as YYYY-MM-DD when saving.
+ */
 function AdminEditor({ type, load, save, back, fields }) {
   const { id } = useParams();
   const edit = Boolean(id);
+  const isNews = type === 'News post';
 
   const [form, setForm] = useState({ status: 'published' });
   const [loading, setLoading] = useState(edit);
@@ -770,23 +778,78 @@ function AdminEditor({ type, load, save, back, fields }) {
   const [uploadNote, setUploadNote] = useState('');
 
   useEffect(() => {
-    if (!edit) return;
+    let active = true;
 
-    load(id)
-      .then((d) => setForm({ ...d }))
-      .catch((e) => setError(e.message))
-      .finally(() => setLoading(false));
+    if (!edit) {
+      setLoading(false);
+      return () => {
+        active = false;
+      };
+    }
+
+    setLoading(true);
+    setError('');
+
+    async function loadRecord() {
+      try {
+        if (typeof load !== 'function') {
+          throw new Error(`Unable to load this ${type.toLowerCase()}.`);
+        }
+
+        const record = await load(id);
+
+        if (!record) {
+          throw new Error(`${type} not found.`);
+        }
+
+        if (!active) return;
+
+        // Convert API datetime values into the YYYY-MM-DD format required
+        // by HTML date inputs. This keeps the saved date prefilled.
+        const normalizedRecord = { ...record };
+
+        fields.forEach((field) => {
+          if (field.type === 'date') {
+            const value = record[field.key];
+
+            normalizedRecord[field.key] = value
+              ? String(value).slice(0, 10)
+              : '';
+          }
+        });
+
+        setForm(normalizedRecord);
+      } catch (err) {
+        if (active) {
+          setError(err.message || `Unable to load ${type.toLowerCase()}.`);
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadRecord();
+
+    return () => {
+      active = false;
+    };
   }, [id]);
 
-  const set = (k, v) =>
-    setForm((f) => ({ ...f, [k]: v }));
+  const set = (key, value) => {
+    setForm((current) => ({
+      ...current,
+      [key]: value,
+    }));
+  };
 
   async function handleFile(field, file) {
     if (!file) return;
 
     setUploading(true);
     setError('');
-    setUploadNote('Uploading securely…');
+    setUploadNote('Uploading securelyâ€¦');
 
     try {
       const result =
@@ -794,12 +857,18 @@ function AdminEditor({ type, load, save, back, fields }) {
           ? await uploadImage(file)
           : await uploadResourceFile(file);
 
-      set(field, result.secure_url || result.url);
+      const uploadedUrl = result.secure_url || result.url;
+
+      if (!uploadedUrl) {
+        throw new Error('The upload completed but no file URL was returned.');
+      }
+
+      set(field, uploadedUrl);
       setUploadNote(`Uploaded: ${file.name}`);
-    } catch (e) {
+    } catch (err) {
       setUploadNote('');
       setError(
-        e.message ||
+        err.message ||
           'Upload failed. Check the API deployment and try again.'
       );
     } finally {
@@ -807,16 +876,56 @@ function AdminEditor({ type, load, save, back, fields }) {
     }
   }
 
-  async function submit(e) {
-    e.preventDefault();
-    setBusy(true);
+  async function submit(event) {
+    event.preventDefault();
+
+    if (busy || uploading) return;
+
     setError('');
 
+    if (
+      isNews &&
+      form.status === 'published' &&
+      !form.published_at
+    ) {
+      setError(
+        'Choose a publication date before publishing this news post.'
+      );
+      return;
+    }
+
+    if (isNews && form.published_at) {
+      const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+
+      if (!datePattern.test(form.published_at)) {
+        setError('Enter a valid publication date.');
+        return;
+      }
+    }
+
+    setBusy(true);
+
     try {
-      await save(edit ? id : null, form);
-      window.location.href = back;
-    } catch (e) {
-      setError(e.message || 'Unable to save.');
+      let payload = { ...form };
+
+      if (isNews) {
+        /*
+         * Send the manually selected date to the backend.
+         * Do not generate a new date from the current time.
+         * When the article is a draft and has no date, send null.
+         */
+        payload = {
+          ...payload,
+          published_at: form.published_at || null,
+        };
+      }
+
+      // Navigate away after the API confirms the save succeeded.
+      // A successful save may legitimately return undefined.
+      await save(edit ? id : null, payload);
+      window.location.assign(back);
+    } catch (err) {
+      setError(err.message || 'Unable to save. Please try again.');
     } finally {
       setBusy(false);
     }
@@ -831,7 +940,7 @@ function AdminEditor({ type, load, save, back, fields }) {
       />
 
       {loading ? (
-        <p className="admin-muted">Loading…</p>
+        <p className="admin-muted">Loadingâ€¦</p>
       ) : (
         <form
           className="admin-editor admin-panel"
@@ -839,50 +948,57 @@ function AdminEditor({ type, load, save, back, fields }) {
         >
           <Notice kind="error">{error}</Notice>
 
-          {fields.map((f) => (
+          {fields.map((field) => (
             <label
-              key={f.key}
-              className={f.wide ? 'wide' : ''}
+              key={field.key}
+              className={field.wide ? 'wide' : ''}
             >
-              {f.label}
+              {field.label}
 
-              {f.type === 'textarea' ? (
+              {field.type === 'textarea' ? (
                 <textarea
-                  rows={f.rows || 5}
-                  value={form[f.key] || ''}
-                  onChange={(e) => set(f.key, e.target.value)}
-                  required={f.required}
+                  rows={field.rows || 5}
+                  value={form[field.key] || ''}
+                  onChange={(event) =>
+                    set(field.key, event.target.value)
+                  }
+                  required={field.required}
                 />
-              ) : f.type === 'select' ? (
+              ) : field.type === 'select' ? (
                 <select
-                  value={form[f.key] ?? f.options[0]}
-                  onChange={(e) => set(f.key, e.target.value)}
+                  value={form[field.key] ?? field.options[0]}
+                  onChange={(event) =>
+                    set(field.key, event.target.value)
+                  }
                 >
-                  {f.options.map((o) => (
-                    <option key={o}>{o}</option>
+                  {field.options.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
                   ))}
                 </select>
-              ) : f.type === 'file' ? (
+              ) : field.type === 'file' ? (
                 <>
                   <input
                     type="file"
-                    accept={f.accept}
-                    onChange={(e) =>
-                      handleFile(f.key, e.target.files?.[0])
+                    accept={field.accept}
+                    onChange={(event) =>
+                      handleFile(field.key, event.target.files?.[0])
                     }
                     disabled={uploading}
+                    required={field.required && !form[field.key]}
                   />
 
-                  {form[f.key] && (
+                  {form[field.key] && (
                     <small className="admin-upload-current">
-                      {f.key === 'image_url' ? (
+                      {field.key === 'image_url' ? (
                         <img
-                          src={form[f.key]}
+                          src={form[field.key]}
                           alt="Selected upload preview"
                         />
                       ) : (
                         <a
-                          href={form[f.key]}
+                          href={form[field.key]}
                           target="_blank"
                           rel="noreferrer"
                         >
@@ -896,11 +1012,13 @@ function AdminEditor({ type, load, save, back, fields }) {
                 </>
               ) : (
                 <input
-                  type={f.type || 'text'}
-                  value={form[f.key] || ''}
-                  onChange={(e) => set(f.key, e.target.value)}
-                  required={f.required}
-                  placeholder={f.placeholder || ''}
+                  type={field.type || 'text'}
+                  value={form[field.key] ?? ''}
+                  onChange={(event) =>
+                    set(field.key, event.target.value)
+                  }
+                  required={field.required}
+                  placeholder={field.placeholder || ''}
                 />
               )}
             </label>
@@ -916,12 +1034,13 @@ function AdminEditor({ type, load, save, back, fields }) {
 
             <button
               className="admin-primary"
+              type="submit"
               disabled={busy || uploading}
             >
               {uploading
-                ? 'Uploading…'
+                ? 'Uploadingâ€¦'
                 : busy
-                  ? 'Saving…'
+                  ? 'Savingâ€¦'
                   : edit
                     ? 'Save Changes'
                     : 'Publish'}
@@ -995,6 +1114,12 @@ const newsFields = [
     type: 'textarea',
     wide: true,
     rows: 10,
+  },
+  {
+    key: 'published_at',
+    label: 'Publication date *',
+    type: 'date',
+    wide: true,
   },
   {
     key: 'image_url',
@@ -1095,7 +1220,7 @@ function AdminGallery() {
           className="admin-secondary admin-link-button"
           to="/admin/gallery/bulk"
         >
-          ＋ Bulk Upload
+          ï¼‹ Bulk Upload
         </Link>
       }
     />
@@ -1261,7 +1386,7 @@ function AdminGalleryBulkUpload() {
         subtitle="Upload several pictures into one gallery album. Each picture becomes its own gallery entry."
         action={
           <Link className="admin-secondary admin-link-button" to="/admin/gallery">
-            ← Back to Gallery
+            â† Back to Gallery
           </Link>
         }
       />
@@ -1273,7 +1398,7 @@ function AdminGalleryBulkUpload() {
             <input
               value={album}
               onChange={(event) => setAlbum(event.target.value)}
-              placeholder="e.g. Pad A Girl Outreach – December 2026"
+              placeholder="e.g. Pad A Girl Outreach â€“ December 2026"
               required
               disabled={busy}
             />
@@ -1324,7 +1449,7 @@ function AdminGalleryBulkUpload() {
               <div>
                 <strong>{items.length} selected</strong>
                 <small style={{ display: 'block', color: '#64748b', marginTop: 4 }}>
-                  {uploadedCount} uploaded · {pendingCount} remaining
+                  {uploadedCount} uploaded Â· {pendingCount} remaining
                 </small>
               </div>
               <button
@@ -1334,7 +1459,7 @@ function AdminGalleryBulkUpload() {
                 disabled={busy || !pendingCount || !album.trim()}
               >
                 {busy
-                  ? `Uploading ${progress.completed} of ${progress.total}…`
+                  ? `Uploading ${progress.completed} of ${progress.total}â€¦`
                   : pendingCount
                     ? `Upload ${pendingCount} Photo(s)`
                     : 'All Photos Uploaded'}
@@ -1402,9 +1527,9 @@ function AdminGalleryBulkUpload() {
                   </label>
                   <div style={{ marginTop: 8, fontSize: 13 }}>
                     {item.status === 'uploaded' ? (
-                      <span style={{ color: '#087443' }}>✓ Uploaded</span>
+                      <span style={{ color: '#087443' }}>âœ“ Uploaded</span>
                     ) : item.status === 'uploading' ? (
-                      <span>Uploading…</span>
+                      <span>Uploadingâ€¦</span>
                     ) : item.status === 'failed' ? (
                       <span style={{ color: '#b42318' }}>Failed: {item.itemError}</span>
                     ) : (
@@ -1557,7 +1682,7 @@ function AdminLegalPages() {
         <Notice>{message}</Notice>
 
         {loading ? (
-          <p className="admin-muted">Loading legal content…</p>
+          <p className="admin-muted">Loading legal contentâ€¦</p>
         ) : (
           LEGAL_PAGES.map(([key, label]) => (
             <label className="wide" key={key}>
@@ -1585,8 +1710,12 @@ function AdminLegalPages() {
 
         {!loading && (
           <div className="admin-editor-actions">
-            <button className="admin-primary" disabled={busy}>
-              {busy ? 'Saving…' : 'Save Legal Pages'}
+            <button
+              className="admin-primary"
+              type="submit"
+              disabled={busy}
+            >
+              {busy ? 'Savingâ€¦' : 'Save Legal Pages'}
             </button>
           </div>
         )}
@@ -1748,8 +1877,6 @@ function AdminContactSettings() {
           'Unable to save all contact settings. Please try again.'
       );
 
-      // Reload records so that any successfully created settings
-      // are recognised if the administrator retries the save.
       await refresh();
     } finally {
       setBusy(false);
@@ -1772,7 +1899,7 @@ function AdminContactSettings() {
         <Notice>{message}</Notice>
 
         {loading ? (
-          <p className="admin-muted">Loading contact settings…</p>
+          <p className="admin-muted">Loading contact settingsâ€¦</p>
         ) : (
           <>
             <div className="admin-panel-head">
@@ -1811,141 +1938,13 @@ function AdminContactSettings() {
                 type="submit"
                 disabled={busy || loading}
               >
-                {busy ? 'Saving Settings…' : 'Save Contact Settings'}
+                {busy ? 'Saving Settingsâ€¦' : 'Save Contact Settings'}
               </button>
             </div>
           </>
         )}
       </form>
     </>
-  );
-}
-
-function EditorRoutes() {
-  return (
-    <Routes>
-      <Route
-        path="events/new"
-        element={
-          <AdminEditor
-            type="Event"
-            back="/admin/events"
-            fields={eventFields}
-            save={(_, p) => createEvent(p)}
-          />
-        }
-      />
-
-      <Route
-        path="events/:id/edit"
-        element={
-          <AdminEditor
-            type="Event"
-            back="/admin/events"
-            fields={eventFields}
-            load={async (id) =>
-              (await getEvents()).find((x) => String(x.id) === id) ||
-              Promise.reject(new Error('Event not found'))
-            }
-            save={(id, p) => updateEvent(id, p)}
-          />
-        }
-      />
-
-      <Route
-        path="news/new"
-        element={
-          <AdminEditor
-            type="News post"
-            back="/admin/news"
-            fields={newsFields}
-            save={(_, p) => createNews(p)}
-          />
-        }
-      />
-
-      <Route
-        path="news/:id/edit"
-        element={
-          <AdminEditor
-            type="News post"
-            back="/admin/news"
-            fields={newsFields}
-            load={async (id) =>
-              (await getNews()).find((x) => String(x.id) === id) ||
-              Promise.reject(new Error('Post not found'))
-            }
-            save={(id, p) => updateNews(id, p)}
-          />
-        }
-      />
-
-      <Route
-        path="gallery/new"
-        element={
-          <AdminEditor
-            type="Gallery photo"
-            back="/admin/gallery"
-            fields={galleryFields}
-            save={(_, p) =>
-              createGalleryItem({
-                ...p,
-                is_featured: p.is_featured === 'true',
-              })
-            }
-          />
-        }
-      />
-
-      <Route
-        path="gallery/:id/edit"
-        element={
-          <AdminEditor
-            type="Gallery photo"
-            back="/admin/gallery"
-            fields={galleryFields}
-            load={async (id) =>
-              (await getGallery()).find((x) => String(x.id) === id) ||
-              Promise.reject(new Error('Photo not found'))
-            }
-            save={(id, p) =>
-              updateGalleryItem(id, {
-                ...p,
-                is_featured: p.is_featured === 'true',
-              })
-            }
-          />
-        }
-      />
-
-      <Route
-        path="resources/new"
-        element={
-          <AdminEditor
-            type="Resource"
-            back="/admin/resources"
-            fields={resourceFields}
-            save={(_, p) => createResource(p)}
-          />
-        }
-      />
-
-      <Route
-        path="resources/:id/edit"
-        element={
-          <AdminEditor
-            type="Resource"
-            back="/admin/resources"
-            fields={resourceFields}
-            load={async (id) =>
-              (await getResources()).find((x) => String(x.id) === id) ||
-              Promise.reject(new Error('Resource not found'))
-            }
-            save={(id, p) => updateResource(id, p)}
-          />
-        }
-      />
-    </Routes>
   );
 }
 
@@ -2085,7 +2084,7 @@ function AdminSettings({ user }) {
             <h3>Active session</h3>
 
             <div className="admin-session-item">
-              <span>●</span>
+              <span>â—</span>
               <div>
                 <strong>This browser</strong>
                 <small>Current admin session</small>
@@ -2180,7 +2179,7 @@ export default function AdminArea() {
   }
 
   if (checking) {
-    return <div className="admin-loading">Checking admin session…</div>;
+    return <div className="admin-loading">Checking admin sessionâ€¦</div>;
   }
 
   if (!user) {
@@ -2215,7 +2214,7 @@ export default function AdminArea() {
               type="Event"
               back="/admin/events"
               fields={eventFields}
-              save={(_, p) => createEvent(p)}
+              save={(_, payload) => createEvent(payload)}
             />
           }
         />
@@ -2231,7 +2230,7 @@ export default function AdminArea() {
                 (await getEvents()).find((x) => String(x.id) === id) ||
                 Promise.reject(new Error('Event not found'))
               }
-              save={(id, p) => updateEvent(id, p)}
+              save={(id, payload) => updateEvent(id, payload)}
             />
           }
         />
@@ -2243,7 +2242,7 @@ export default function AdminArea() {
               type="News post"
               back="/admin/news"
               fields={newsFields}
-              save={(_, p) => createNews(p)}
+              save={(_, payload) => createNews(payload)}
             />
           }
         />
@@ -2259,7 +2258,7 @@ export default function AdminArea() {
                 (await getNews()).find((x) => String(x.id) === id) ||
                 Promise.reject(new Error('Post not found'))
               }
-              save={(id, p) => updateNews(id, p)}
+              save={(id, payload) => updateNews(id, payload)}
             />
           }
         />
@@ -2276,10 +2275,10 @@ export default function AdminArea() {
               type="Gallery photo"
               back="/admin/gallery"
               fields={galleryFields}
-              save={(_, p) =>
+              save={(_, payload) =>
                 createGalleryItem({
-                  ...p,
-                  is_featured: p.is_featured === 'true',
+                  ...payload,
+                  is_featured: payload.is_featured === 'true',
                 })
               }
             />
@@ -2297,10 +2296,10 @@ export default function AdminArea() {
                 (await getGallery()).find((x) => String(x.id) === id) ||
                 Promise.reject(new Error('Photo not found'))
               }
-              save={(id, p) =>
+              save={(id, payload) =>
                 updateGalleryItem(id, {
-                  ...p,
-                  is_featured: p.is_featured === 'true',
+                  ...payload,
+                  is_featured: payload.is_featured === 'true',
                 })
               }
             />
@@ -2314,7 +2313,7 @@ export default function AdminArea() {
               type="Resource"
               back="/admin/resources"
               fields={resourceFields}
-              save={(_, p) => createResource(p)}
+              save={(_, payload) => createResource(payload)}
             />
           }
         />
@@ -2330,7 +2329,7 @@ export default function AdminArea() {
                 (await getResources()).find((x) => String(x.id) === id) ||
                 Promise.reject(new Error('Resource not found'))
               }
-              save={(id, p) => updateResource(id, p)}
+              save={(id, payload) => updateResource(id, payload)}
             />
           }
         />

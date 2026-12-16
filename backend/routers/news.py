@@ -1,5 +1,4 @@
-
-from datetime import datetime, timezone
+from datetime import date, datetime, time, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy import select
@@ -15,6 +14,14 @@ router = APIRouter(
     prefix="/api/news",
     tags=["News"],
 )
+
+
+def publication_datetime(value: date | None) -> datetime | None:
+    """Store the selected calendar date at midnight UTC."""
+    if value is None:
+        return None
+
+    return datetime.combine(value, time.min, tzinfo=timezone.utc)
 
 
 @router.get("/", response_model=list[NewsResponse])
@@ -56,17 +63,12 @@ def create_news(
     db: Session = Depends(get_db),
     current_admin=Depends(require_admin),
 ):
-    article_data = news_data.model_dump()
-    article_status = article_data["status"]
+    article_data = news_data.model_dump(exclude={"published_at"})
 
     article = News(
         **article_data,
         author_id=current_admin.id,
-        published_at=(
-            datetime.now(timezone.utc)
-            if article_status == "published"
-            else None
-        ),
+        published_at=publication_datetime(news_data.published_at),
     )
 
     db.add(article)
@@ -93,14 +95,21 @@ def update_news(
 
     updates = news_data.model_dump(exclude_unset=True)
 
+    # Only change the saved publication date when the request explicitly
+    # includes the published_at field. Editing a title or article body
+    # therefore leaves the existing date untouched.
+    if "published_at" in updates:
+        selected_date = updates.pop("published_at")
+        article.published_at = publication_datetime(selected_date)
+
     for field, value in updates.items():
         setattr(article, field, value)
 
-    if "status" in updates:
-        if article.status == "published" and article.published_at is None:
-            article.published_at = datetime.now(timezone.utc)
-        elif article.status == "draft":
-            article.published_at = None
+    if article.status == "published" and article.published_at is None:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="A publication date is required for published news",
+        )
 
     db.commit()
     db.refresh(article)
