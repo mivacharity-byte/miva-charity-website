@@ -1,4 +1,4 @@
-
+﻿
 import { useEffect, useMemo, useState } from 'react';
 import {
   Link,
@@ -46,14 +46,14 @@ const WHATSAPP_GROUP_URL =
   'https://chat.whatsapp.com/DXoElTXSSBSDMIMIOYXvtS?s=cl&p=a&iam=2';
 
 const NAV = [
-  ['Dashboard', '/admin', '▦'],
-  ['News', '/admin/news', '▤'],
-  ['Events', '/admin/events', '▣'],
-  ['Executives', '/admin/executives', '♙'],
-  ['Gallery', '/admin/gallery', '▧'],
-  ['Resources', '/admin/resources', '▱'],
-  ['Contact Settings', '/admin/contact', '✉'],
-  ['Legal Pages', '/admin/legal', '§'],
+  ['Dashboard', '/admin', 'â–¦'],
+  ['News', '/admin/news', 'â–¤'],
+  ['Events', '/admin/events', 'â–£'],
+  ['Executives', '/admin/executives', 'â™™'],
+  ['Gallery', '/admin/gallery', 'â–§'],
+  ['Resources', '/admin/resources', 'â–±'],
+  ['Contact Settings', '/admin/contact', 'âœ‰'],
+  ['Legal Pages', '/admin/legal', 'Â§'],
 ];
 
 const titleCase = (s = '') =>
@@ -111,12 +111,12 @@ function AdminShell({ user, children }) {
 
         <div className="admin-sidebar-bottom">
           <NavLink to="/admin/settings">
-            <span className="admin-nav-icon">⚙</span>
+            <span className="admin-nav-icon">âš™</span>
             Settings
           </NavLink>
 
           <button onClick={signOut}>
-            <span className="admin-nav-icon">↪</span>
+            <span className="admin-nav-icon">â†ª</span>
             Log out
           </button>
         </div>
@@ -128,12 +128,12 @@ function AdminShell({ user, children }) {
             className="admin-mobile-toggle"
             onClick={() => setMobile(!mobile)}
           >
-            ☰
+            â˜°
           </button>
 
           <div className="admin-top-spacer" />
 
-          <span className="admin-notice">♧</span>
+          <span className="admin-notice">â™§</span>
           <span className="admin-avatar">{initials}</span>
 
           <div className="admin-user">
@@ -230,20 +230,20 @@ function AdminDashboard() {
           month: 'short',
           year: 'numeric',
         })
-      : '—';
+      : 'â€”';
 
   return (
     <>
       <AdminPageHead
         crumb="Dashboard"
         title="Dashboard"
-        subtitle="Welcome back. Here’s an overview of your website activity."
+        subtitle="Welcome back. Hereâ€™s an overview of your website activity."
         action={
           <Link
             className="admin-primary admin-link-button"
             to="/admin/events/new"
           >
-            ＋ Create New Event
+            ï¼‹ Create New Event
           </Link>
         }
       />
@@ -251,25 +251,25 @@ function AdminDashboard() {
       <div className="admin-stats">
         <Stat
           label="Active News"
-          value={nw.loading ? '—' : published.length}
+          value={nw.loading ? 'â€”' : published.length}
           detail="Published announcements"
         />
 
         <Stat
           label="Upcoming Events"
-          value={ev.loading ? '—' : upcoming.length}
+          value={ev.loading ? 'â€”' : upcoming.length}
           detail="Scheduled activities"
         />
 
         <Stat
           label="Executives"
-          value={ex.loading ? '—' : ex.data.length}
+          value={ex.loading ? 'â€”' : ex.data.length}
           detail="Current leadership roster"
         />
 
         <Stat
           label="Total Visits"
-          value="—"
+          value="â€”"
           detail="Analytics not connected"
         />
       </div>
@@ -285,14 +285,14 @@ function AdminDashboard() {
             </div>
 
             <Link className="admin-text-link" to="/admin/news">
-              View all →
+              View all â†’
             </Link>
           </div>
 
           {nw.error ? (
             <Notice kind="error">{nw.error}</Notice>
           ) : nw.loading ? (
-            <p className="admin-muted">Loading announcements…</p>
+            <p className="admin-muted">Loading announcementsâ€¦</p>
           ) : published.length ? (
             <div className="admin-table-wrap">
               <table>
@@ -350,14 +350,14 @@ function AdminDashboard() {
             </div>
 
             <Link className="admin-text-link" to="/admin/events">
-              Manage →
+              Manage â†’
             </Link>
           </div>
 
           {ev.error ? (
             <Notice kind="error">{ev.error}</Notice>
           ) : ev.loading ? (
-            <p className="admin-muted">Loading events…</p>
+            <p className="admin-muted">Loading eventsâ€¦</p>
           ) : upcoming.length ? (
             <div className="admin-upcoming-list">
               {upcoming.slice(0, 4).map((x, i) => (
@@ -390,7 +390,7 @@ function AdminDashboard() {
                     to={`/admin/events/${x.id}/edit`}
                     aria-label={`Edit ${x.title}`}
                   >
-                    •••
+                    â€¢â€¢â€¢
                   </Link>
                 </article>
               ))}
@@ -412,22 +412,22 @@ function AdminDashboard() {
 
           <div className="admin-quick-actions admin-quick-actions-grid">
             <Link to="/admin/news/new">
-              <span>＋</span>
+              <span>ï¼‹</span>
               Add News
             </Link>
 
             <Link to="/admin/events/new">
-              <span>＋</span>
+              <span>ï¼‹</span>
               Add Event
             </Link>
 
             <Link to="/admin/gallery/new">
-              <span>＋</span>
+              <span>ï¼‹</span>
               Upload Photo
             </Link>
 
             <Link to="/admin/resources/new">
-              <span>＋</span>
+              <span>ï¼‹</span>
               Add Resource
             </Link>
           </div>
@@ -435,9 +435,9 @@ function AdminDashboard() {
       </div>
 
       <div className="admin-dashboard-footnote">
-        Content summary: {ga.loading ? '…' : ga.data.length} gallery items
-        {' · '}
-        {re.loading ? '…' : re.data.length} resources
+        Content summary: {ga.loading ? 'â€¦' : ga.data.length} gallery items
+        {' Â· '}
+        {re.loading ? 'â€¦' : re.data.length} resources
       </div>
     </>
   );
@@ -541,7 +541,7 @@ function AdminLogin() {
           </div>
 
           <button className="admin-primary" disabled={busy}>
-            {busy ? 'Signing in…' : 'Sign In'}
+            {busy ? 'Signing inâ€¦' : 'Sign In'}
           </button>
 
           <small>
@@ -549,7 +549,7 @@ function AdminLogin() {
           </small>
 
           <Link to="/" className="admin-back-site">
-            ← Back to website
+            â† Back to website
           </Link>
         </form>
       </div>
@@ -564,6 +564,7 @@ function AdminList({
   fields,
   remove,
   editPath,
+  extraAction,
 }) {
   const { data, loading, error, reload } = useAdminData(loader);
 
@@ -612,19 +613,22 @@ function AdminList({
             : `Manage your ${type.toLowerCase()} on the public website.`
         }
         action={
-          <Link
-            className="admin-primary admin-link-button"
-            to={createPath}
-          >
-            ＋{' '}
-            {type === 'News'
-              ? 'Create News Post'
-              : type === 'Events'
-                ? 'Create Event'
-                : type === 'Gallery'
-                  ? 'Upload Photos'
-                  : 'Add Resource'}
-          </Link>
+          <>
+            {extraAction}
+            <Link
+              className="admin-primary admin-link-button"
+              to={createPath}
+            >
+              ï¼‹{' '}
+              {type === 'News'
+                ? 'Create News Post'
+                : type === 'Events'
+                  ? 'Create Event'
+                  : type === 'Gallery'
+                    ? 'Upload One Photo'
+                    : 'Add Resource'}
+            </Link>
+          </>
         }
       />
 
@@ -639,7 +643,7 @@ function AdminList({
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={`Search ${type.toLowerCase()}…`}
+            placeholder={`Search ${type.toLowerCase()}â€¦`}
           />
 
           <select aria-label="Sort items" defaultValue="newest">
@@ -653,7 +657,7 @@ function AdminList({
 
         {loading ? (
           <p className="admin-muted">
-            Loading {type.toLowerCase()}…
+            Loading {type.toLowerCase()}â€¦
           </p>
         ) : !filtered.length ? (
           <div className="admin-empty">
@@ -692,7 +696,7 @@ function AdminList({
                         item.date ||
                         item.album ||
                         item.file_url ||
-                        '—'}
+                        'â€”'}
                     </td>
 
                     <td>
@@ -744,7 +748,7 @@ function AdminList({
                 disabled={busy}
                 onClick={del}
               >
-                {busy ? 'Deleting…' : 'Delete'}
+                {busy ? 'Deletingâ€¦' : 'Delete'}
               </button>
             </div>
           </div>
@@ -845,7 +849,7 @@ function AdminEditor({ type, load, save, back, fields }) {
 
     setUploading(true);
     setError('');
-    setUploadNote('Uploading securely…');
+    setUploadNote('Uploading securelyâ€¦');
 
     try {
       const result =
@@ -936,7 +940,7 @@ function AdminEditor({ type, load, save, back, fields }) {
       />
 
       {loading ? (
-        <p className="admin-muted">Loading…</p>
+        <p className="admin-muted">Loadingâ€¦</p>
       ) : (
         <form
           className="admin-editor admin-panel"
@@ -1034,9 +1038,9 @@ function AdminEditor({ type, load, save, back, fields }) {
               disabled={busy || uploading}
             >
               {uploading
-                ? 'Uploading…'
+                ? 'Uploadingâ€¦'
                 : busy
-                  ? 'Saving…'
+                  ? 'Savingâ€¦'
                   : edit
                     ? 'Save Changes'
                     : 'Publish'}
@@ -1048,24 +1052,57 @@ function AdminEditor({ type, load, save, back, fields }) {
   );
 }
 
+
 const eventFields = [
-  { key: 'title', label: 'Event title *', required: true },
+  {
+    key: 'title',
+    label: 'Event title *',
+    required: true,
+  },
   {
     key: 'description',
     label: 'Short description',
     type: 'textarea',
     wide: true,
   },
-  { key: 'date', label: 'Date *', type: 'date', required: true },
-  { key: 'time', label: 'Start time', type: 'time' },
-  { key: 'location', label: 'Venue *', required: true },
-  { key: 'registration_url', label: 'Registration URL' },
-  { key: 'image_url', label: 'Cover image URL', wide: true },
+  {
+    key: 'date',
+    label: 'Date *',
+    type: 'date',
+    required: true,
+  },
+  {
+    key: 'time',
+    label: 'Start time',
+    type: 'time',
+  },
+  {
+    key: 'location',
+    label: 'Venue *',
+    required: true,
+  },
+  {
+    key: 'registration_url',
+    label: 'Registration URL',
+  },
+  {
+    key: 'image_url',
+    label: 'Upload event cover image',
+    type: 'file',
+    accept: 'image/jpeg,image/png,image/webp',
+    wide: true,
+  },
   {
     key: 'status',
     label: 'Status',
     type: 'select',
-    options: ['draft', 'upcoming', 'ongoing', 'completed', 'cancelled'],
+    options: [
+      'draft',
+      'upcoming',
+      'ongoing',
+      'completed',
+      'cancelled',
+    ],
   },
 ];
 
@@ -1084,7 +1121,13 @@ const newsFields = [
     type: 'date',
     wide: true,
   },
-  { key: 'image_url', label: 'Cover image URL', wide: true },
+  {
+    key: 'image_url',
+    label: 'Upload news cover image',
+    type: 'file',
+    accept: 'image/jpeg,image/png,image/webp',
+    wide: true,
+  },
   {
     key: 'status',
     label: 'Status',
@@ -1172,7 +1215,366 @@ function AdminGallery() {
       createPath="/admin/gallery/new"
       editPath={(id) => `/admin/gallery/${id}/edit`}
       remove={deleteGalleryItem}
+      extraAction={
+        <Link
+          className="admin-secondary admin-link-button"
+          to="/admin/gallery/bulk"
+        >
+          ï¼‹ Bulk Upload
+        </Link>
+      }
     />
+  );
+}
+
+const MAX_IMAGE_SIZE = 8 * 1024 * 1024;
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const ALLOWED_IMAGE_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp'];
+
+function fileIsAllowedImage(file) {
+  const lowerName = file.name.toLowerCase();
+  return (
+    ALLOWED_IMAGE_TYPES.includes(file.type) ||
+    ALLOWED_IMAGE_EXTENSIONS.some((extension) => lowerName.endsWith(extension))
+  );
+}
+
+function readFilePreview(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error(`Could not preview ${file.name}.`));
+    reader.readAsDataURL(file);
+  });
+}
+
+function AdminGalleryBulkUpload() {
+  const navigate = useNavigate();
+  const [album, setAlbum] = useState('');
+  const [description, setDescription] = useState('');
+  const [items, setItems] = useState([]);
+  const [selectionErrors, setSelectionErrors] = useState([]);
+  const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState({ completed: 0, total: 0 });
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+
+  async function selectFiles(event) {
+    const selectedFiles = Array.from(event.target.files || []);
+    event.target.value = '';
+    setSelectionErrors([]);
+    setError('');
+    setMessage('');
+
+    const accepted = [];
+    const rejected = [];
+
+    for (const file of selectedFiles) {
+      if (!fileIsAllowedImage(file)) {
+        rejected.push(`${file.name}: use JPG, JPEG, PNG or WebP.`);
+        continue;
+      }
+      if (file.size > MAX_IMAGE_SIZE) {
+        rejected.push(`${file.name}: file exceeds the 8 MB limit.`);
+        continue;
+      }
+
+      try {
+        const preview = await readFilePreview(file);
+        const title = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+        accepted.push({
+          id: `${file.name}-${file.lastModified}-${Math.random()}`,
+          file,
+          preview,
+          title,
+          status: 'ready',
+          itemError: '',
+        });
+      } catch (previewError) {
+        rejected.push(previewError.message);
+      }
+    }
+
+    if (accepted.length) {
+      setItems((current) => [...current, ...accepted]);
+    }
+    setSelectionErrors(rejected);
+  }
+
+  function updateItem(id, changes) {
+    setItems((current) =>
+      current.map((item) => item.id === id ? { ...item, ...changes } : item)
+    );
+  }
+
+  function removeItem(id) {
+    if (busy) return;
+    setItems((current) => current.filter((item) => item.id !== id));
+  }
+
+  async function uploadAll() {
+    const cleanAlbum = album.trim();
+    if (!cleanAlbum) {
+      setError('Enter an album name before uploading.');
+      return;
+    }
+
+    const pending = items.filter((item) => item.status !== 'uploaded');
+    if (!pending.length) {
+      setMessage('All selected photos have already been uploaded.');
+      return;
+    }
+
+    setBusy(true);
+    setError('');
+    setMessage('');
+    setProgress({ completed: 0, total: pending.length });
+
+    let succeeded = 0;
+    let failed = 0;
+
+    for (let index = 0; index < pending.length; index += 1) {
+      const item = pending[index];
+      updateItem(item.id, { status: 'uploading', itemError: '' });
+
+      try {
+        const uploaded = await uploadImage(item.file);
+        const imageUrl = uploaded?.secure_url || uploaded?.url;
+        if (!imageUrl) {
+          throw new Error('The image service did not return an image URL.');
+        }
+
+        await createGalleryItem({
+          title: item.title.trim() || item.file.name,
+          description: description.trim(),
+          image_url: imageUrl,
+          album: cleanAlbum,
+          is_featured: false,
+        });
+
+        succeeded += 1;
+        updateItem(item.id, { status: 'uploaded', itemError: '' });
+      } catch (uploadError) {
+        failed += 1;
+        updateItem(item.id, {
+          status: 'failed',
+          itemError: uploadError.message || 'Upload failed.',
+        });
+      }
+
+      setProgress({ completed: index + 1, total: pending.length });
+    }
+
+    setBusy(false);
+    if (failed) {
+      setMessage(
+        `${succeeded} photo(s) uploaded successfully; ${failed} failed. Successful photos are already saved. You can retry the failed ones.`
+      );
+    } else {
+      setMessage(`${succeeded} photo(s) uploaded successfully to "${cleanAlbum}".`);
+    }
+  }
+
+  const pendingCount = items.filter((item) => item.status !== 'uploaded').length;
+  const uploadedCount = items.filter((item) => item.status === 'uploaded').length;
+
+  return (
+    <>
+      <AdminPageHead
+        crumb="Gallery / Bulk Upload"
+        title="Bulk Upload Photos"
+        subtitle="Upload several pictures into one gallery album. Each picture becomes its own gallery entry."
+        action={
+          <Link className="admin-secondary admin-link-button" to="/admin/gallery">
+            â† Back to Gallery
+          </Link>
+        }
+      />
+
+      <section className="admin-panel" style={{ padding: 24 }}>
+        <div className="admin-editor" style={{ margin: 0 }}>
+          <label>
+            Album name *
+            <input
+              value={album}
+              onChange={(event) => setAlbum(event.target.value)}
+              placeholder="e.g. Pad A Girl Outreach â€“ December 2026"
+              required
+              disabled={busy}
+            />
+          </label>
+
+          <label className="wide">
+            Shared description (optional)
+            <textarea
+              rows={3}
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+              placeholder="A short description shared by all photos in this upload."
+              disabled={busy}
+            />
+          </label>
+
+          <label className="wide">
+            Select pictures *
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+              multiple
+              onChange={selectFiles}
+              disabled={busy}
+            />
+            <small>JPG, JPEG, PNG or WebP. Maximum 8 MB per image.</small>
+          </label>
+        </div>
+
+        <Notice kind="error">{error}</Notice>
+        {selectionErrors.map((itemError) => (
+          <Notice kind="error" key={itemError}>{itemError}</Notice>
+        ))}
+        <Notice>{message}</Notice>
+
+        {items.length > 0 && (
+          <>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: 12,
+                flexWrap: 'wrap',
+                margin: '22px 0 14px',
+              }}
+            >
+              <div>
+                <strong>{items.length} selected</strong>
+                <small style={{ display: 'block', color: '#64748b', marginTop: 4 }}>
+                  {uploadedCount} uploaded Â· {pendingCount} remaining
+                </small>
+              </div>
+              <button
+                type="button"
+                className="admin-primary"
+                onClick={uploadAll}
+                disabled={busy || !pendingCount || !album.trim()}
+              >
+                {busy
+                  ? `Uploading ${progress.completed} of ${progress.total}â€¦`
+                  : pendingCount
+                    ? `Upload ${pendingCount} Photo(s)`
+                    : 'All Photos Uploaded'}
+              </button>
+            </div>
+
+            {busy && (
+              <div
+                role="status"
+                style={{
+                  height: 8,
+                  background: '#e2e8f0',
+                  borderRadius: 20,
+                  overflow: 'hidden',
+                  marginBottom: 18,
+                }}
+              >
+                <div
+                  style={{
+                    height: '100%',
+                    width: `${progress.total ? (progress.completed / progress.total) * 100 : 0}%`,
+                    background: '#0b8f64',
+                    transition: 'width 180ms ease',
+                  }}
+                />
+              </div>
+            )}
+
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))',
+                gap: 16,
+              }}
+            >
+              {items.map((item) => (
+                <article
+                  key={item.id}
+                  style={{
+                    border: '1px solid #e2e8f0',
+                    borderRadius: 12,
+                    padding: 12,
+                    minWidth: 0,
+                  }}
+                >
+                  <img
+                    src={item.preview}
+                    alt={item.title}
+                    style={{
+                      width: '100%',
+                      height: 145,
+                      objectFit: 'cover',
+                      borderRadius: 8,
+                      display: 'block',
+                      marginBottom: 10,
+                    }}
+                  />
+                  <label style={{ display: 'block' }}>
+                    Photo title
+                    <input
+                      value={item.title}
+                      onChange={(event) => updateItem(item.id, { title: event.target.value })}
+                      disabled={busy || item.status === 'uploaded'}
+                    />
+                  </label>
+                  <div style={{ marginTop: 8, fontSize: 13 }}>
+                    {item.status === 'uploaded' ? (
+                      <span style={{ color: '#087443' }}>âœ“ Uploaded</span>
+                    ) : item.status === 'uploading' ? (
+                      <span>Uploadingâ€¦</span>
+                    ) : item.status === 'failed' ? (
+                      <span style={{ color: '#b42318' }}>Failed: {item.itemError}</span>
+                    ) : (
+                      <span style={{ color: '#64748b' }}>Ready to upload</span>
+                    )}
+                  </div>
+                  {item.status !== 'uploaded' && !busy && (
+                    <button
+                      type="button"
+                      className="admin-secondary"
+                      onClick={() => removeItem(item.id)}
+                      style={{ marginTop: 10 }}
+                    >
+                      Remove
+                    </button>
+                  )}
+                </article>
+              ))}
+            </div>
+          </>
+        )}
+
+        {items.length === 0 && (
+          <div className="admin-empty" style={{ marginTop: 20 }}>
+            <strong>No pictures selected yet</strong>
+            <p>Choose multiple images above to preview them before uploading.</p>
+          </div>
+        )}
+
+        <div className="admin-editor-actions" style={{ marginTop: 24 }}>
+          <Link className="admin-secondary admin-link-button" to="/admin/gallery">
+            Cancel
+          </Link>
+          {uploadedCount > 0 && pendingCount === 0 && (
+            <button
+              type="button"
+              className="admin-primary"
+              onClick={() => navigate('/admin/gallery')}
+            >
+              Finish
+            </button>
+          )}
+        </div>
+      </section>
+    </>
   );
 }
 
@@ -1280,7 +1682,7 @@ function AdminLegalPages() {
         <Notice>{message}</Notice>
 
         {loading ? (
-          <p className="admin-muted">Loading legal content…</p>
+          <p className="admin-muted">Loading legal contentâ€¦</p>
         ) : (
           LEGAL_PAGES.map(([key, label]) => (
             <label className="wide" key={key}>
@@ -1313,7 +1715,7 @@ function AdminLegalPages() {
               type="submit"
               disabled={busy}
             >
-              {busy ? 'Saving…' : 'Save Legal Pages'}
+              {busy ? 'Savingâ€¦' : 'Save Legal Pages'}
             </button>
           </div>
         )}
@@ -1497,7 +1899,7 @@ function AdminContactSettings() {
         <Notice>{message}</Notice>
 
         {loading ? (
-          <p className="admin-muted">Loading contact settings…</p>
+          <p className="admin-muted">Loading contact settingsâ€¦</p>
         ) : (
           <>
             <div className="admin-panel-head">
@@ -1536,7 +1938,7 @@ function AdminContactSettings() {
                 type="submit"
                 disabled={busy || loading}
               >
-                {busy ? 'Saving Settings…' : 'Save Contact Settings'}
+                {busy ? 'Saving Settingsâ€¦' : 'Save Contact Settings'}
               </button>
             </div>
           </>
@@ -1682,7 +2084,7 @@ function AdminSettings({ user }) {
             <h3>Active session</h3>
 
             <div className="admin-session-item">
-              <span>●</span>
+              <span>â—</span>
               <div>
                 <strong>This browser</strong>
                 <small>Current admin session</small>
@@ -1777,7 +2179,7 @@ export default function AdminArea() {
   }
 
   if (checking) {
-    return <div className="admin-loading">Checking admin session…</div>;
+    return <div className="admin-loading">Checking admin sessionâ€¦</div>;
   }
 
   if (!user) {
@@ -1859,6 +2261,11 @@ export default function AdminArea() {
               save={(id, payload) => updateNews(id, payload)}
             />
           }
+        />
+
+        <Route
+          path="gallery/bulk"
+          element={<AdminGalleryBulkUpload />}
         />
 
         <Route
