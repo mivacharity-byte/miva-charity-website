@@ -1,5 +1,34 @@
-﻿
+
 import { useEffect, useMemo, useState } from 'react';
+import {
+  LayoutDashboard,
+  Newspaper,
+  CalendarDays,
+  Users,
+  Images,
+  BookOpen,
+  Mail,
+  Scale,
+  Settings,
+  LogOut,
+  LogIn,
+  Bell,
+  Menu,
+  Plus,
+  FilePlus,
+  ImagePlus,
+  ArrowLeft,
+  ArrowRight,
+  MoreHorizontal,
+  Pencil,
+  Trash2,
+  X,
+  Check,
+  Upload,
+  Save,
+  Send,
+  Circle,
+} from 'lucide-react';
 import {
   Link,
   NavLink,
@@ -46,14 +75,14 @@ const WHATSAPP_GROUP_URL =
   'https://chat.whatsapp.com/DXoElTXSSBSDMIMIOYXvtS?s=cl&p=a&iam=2';
 
 const NAV = [
-  ['Dashboard', '/admin', 'â–¦'],
-  ['News', '/admin/news', 'â–¤'],
-  ['Events', '/admin/events', 'â–£'],
-  ['Executives', '/admin/executives', 'â™™'],
-  ['Gallery', '/admin/gallery', 'â–§'],
-  ['Resources', '/admin/resources', 'â–±'],
-  ['Contact Settings', '/admin/contact', 'âœ‰'],
-  ['Legal Pages', '/admin/legal', 'Â§'],
+  { label: 'Dashboard', path: '/admin', Icon: LayoutDashboard },
+  { label: 'News', path: '/admin/news', Icon: Newspaper },
+  { label: 'Events', path: '/admin/events', Icon: CalendarDays },
+  { label: 'Executives', path: '/admin/executives', Icon: Users },
+  { label: 'Gallery', path: '/admin/gallery', Icon: Images },
+  { label: 'Resources', path: '/admin/resources', Icon: BookOpen },
+  { label: 'Contact Settings', path: '/admin/contact', Icon: Mail },
+  { label: 'Legal Pages', path: '/admin/legal', Icon: Scale },
 ];
 
 const titleCase = (s = '') =>
@@ -96,14 +125,16 @@ function AdminShell({ user, children }) {
         <div className="admin-nav-label">MANAGE</div>
 
         <nav>
-          {NAV.map(([label, path, icon]) => (
+          {NAV.map(({ label, path, Icon }) => (
             <NavLink
               end={path === '/admin'}
               key={path}
               to={path}
               onClick={() => setMobile(false)}
             >
-              <span className="admin-nav-icon">{icon}</span>
+              <span className="admin-nav-icon">
+                <Icon size={19} strokeWidth={1.8} aria-hidden="true" />
+              </span>
               {label}
             </NavLink>
           ))}
@@ -111,12 +142,12 @@ function AdminShell({ user, children }) {
 
         <div className="admin-sidebar-bottom">
           <NavLink to="/admin/settings">
-            <span className="admin-nav-icon">âš™</span>
+            <span className="admin-nav-icon"><Settings size={19} strokeWidth={1.8} /></span>
             Settings
           </NavLink>
 
           <button onClick={signOut}>
-            <span className="admin-nav-icon">â†ª</span>
+            <span className="admin-nav-icon"><LogOut size={19} strokeWidth={1.8} /></span>
             Log out
           </button>
         </div>
@@ -128,12 +159,12 @@ function AdminShell({ user, children }) {
             className="admin-mobile-toggle"
             onClick={() => setMobile(!mobile)}
           >
-            â˜°
+            <Menu size={22} />
           </button>
 
           <div className="admin-top-spacer" />
 
-          <span className="admin-notice">â™§</span>
+          <span className="admin-notice"><Bell size={19} /></span>
           <span className="admin-avatar">{initials}</span>
 
           <div className="admin-user">
@@ -230,20 +261,22 @@ function AdminDashboard() {
           month: 'short',
           year: 'numeric',
         })
-      : 'â€”';
+      : 'Ã¢â‚¬â€';
 
   return (
     <>
       <AdminPageHead
         crumb="Dashboard"
         title="Dashboard"
-        subtitle="Welcome back. Hereâ€™s an overview of your website activity."
+        subtitle="Welcome back. HereÃ¢â‚¬â„¢s an overview of your website activity."
         action={
           <Link
             className="admin-primary admin-link-button"
             to="/admin/events/new"
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
           >
-            ï¼‹ Create New Event
+            <Plus size={17} aria-hidden="true" />
+            <span>Create New Event</span>
           </Link>
         }
       />
@@ -251,25 +284,25 @@ function AdminDashboard() {
       <div className="admin-stats">
         <Stat
           label="Active News"
-          value={nw.loading ? 'â€”' : published.length}
+          value={nw.loading ? 'Ã¢â‚¬â€' : published.length}
           detail="Published announcements"
         />
 
         <Stat
           label="Upcoming Events"
-          value={ev.loading ? 'â€”' : upcoming.length}
+          value={ev.loading ? 'Ã¢â‚¬â€' : upcoming.length}
           detail="Scheduled activities"
         />
 
         <Stat
           label="Executives"
-          value={ex.loading ? 'â€”' : ex.data.length}
+          value={ex.loading ? 'Ã¢â‚¬â€' : ex.data.length}
           detail="Current leadership roster"
         />
 
         <Stat
           label="Total Visits"
-          value="â€”"
+          value="Ã¢â‚¬â€"
           detail="Analytics not connected"
         />
       </div>
@@ -285,14 +318,14 @@ function AdminDashboard() {
             </div>
 
             <Link className="admin-text-link" to="/admin/news">
-              View all â†’
+              View all <ArrowRight size={15} aria-hidden="true" />
             </Link>
           </div>
 
           {nw.error ? (
             <Notice kind="error">{nw.error}</Notice>
           ) : nw.loading ? (
-            <p className="admin-muted">Loading announcementsâ€¦</p>
+            <p className="admin-muted">Loading announcementsÃ¢â‚¬Â¦</p>
           ) : published.length ? (
             <div className="admin-table-wrap">
               <table>
@@ -350,14 +383,14 @@ function AdminDashboard() {
             </div>
 
             <Link className="admin-text-link" to="/admin/events">
-              Manage â†’
+              Manage <ArrowRight size={15} aria-hidden="true" />
             </Link>
           </div>
 
           {ev.error ? (
             <Notice kind="error">{ev.error}</Notice>
           ) : ev.loading ? (
-            <p className="admin-muted">Loading eventsâ€¦</p>
+            <p className="admin-muted">Loading eventsÃ¢â‚¬Â¦</p>
           ) : upcoming.length ? (
             <div className="admin-upcoming-list">
               {upcoming.slice(0, 4).map((x, i) => (
@@ -390,7 +423,7 @@ function AdminDashboard() {
                     to={`/admin/events/${x.id}/edit`}
                     aria-label={`Edit ${x.title}`}
                   >
-                    â€¢â€¢â€¢
+                    <MoreHorizontal size={19} aria-hidden="true" />
                   </Link>
                 </article>
               ))}
@@ -411,33 +444,33 @@ function AdminDashboard() {
           </div>
 
           <div className="admin-quick-actions admin-quick-actions-grid">
-            <Link to="/admin/news/new">
-              <span>ï¼‹</span>
-              Add News
+            <Link to="/admin/news/new" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <FilePlus size={19} aria-hidden="true" />
+              <span>Add News</span>
             </Link>
 
-            <Link to="/admin/events/new">
-              <span>ï¼‹</span>
-              Add Event
+            <Link to="/admin/events/new" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <CalendarDays size={19} aria-hidden="true" />
+              <span>Add Event</span>
             </Link>
 
-            <Link to="/admin/gallery/new">
-              <span>ï¼‹</span>
-              Upload Photo
+            <Link to="/admin/gallery/new" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <ImagePlus size={19} aria-hidden="true" />
+              <span>Upload Photo</span>
             </Link>
 
-            <Link to="/admin/resources/new">
-              <span>ï¼‹</span>
-              Add Resource
+            <Link to="/admin/resources/new" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <FilePlus size={19} aria-hidden="true" />
+              <span>Add Resource</span>
             </Link>
           </div>
         </section>
       </div>
 
       <div className="admin-dashboard-footnote">
-        Content summary: {ga.loading ? 'â€¦' : ga.data.length} gallery items
-        {' Â· '}
-        {re.loading ? 'â€¦' : re.data.length} resources
+        Content summary: {ga.loading ? 'Ã¢â‚¬Â¦' : ga.data.length} gallery items
+        {' Ã‚Â· '}
+        {re.loading ? 'Ã¢â‚¬Â¦' : re.data.length} resources
       </div>
     </>
   );
@@ -541,7 +574,7 @@ function AdminLogin() {
           </div>
 
           <button className="admin-primary" disabled={busy}>
-            {busy ? 'Signing inâ€¦' : 'Sign In'}
+            {busy ? 'Signing in…' : <><LogIn size={16} aria-hidden="true" /> Sign In</>}
           </button>
 
           <small>
@@ -549,7 +582,7 @@ function AdminLogin() {
           </small>
 
           <Link to="/" className="admin-back-site">
-            â† Back to website
+            <ArrowLeft size={16} aria-hidden="true" /> Back to website
           </Link>
         </form>
       </div>
@@ -618,8 +651,9 @@ function AdminList({
             <Link
               className="admin-primary admin-link-button"
               to={createPath}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
             >
-              ï¼‹{' '}
+              <Plus size={17} aria-hidden="true" />{' '}
               {type === 'News'
                 ? 'Create News Post'
                 : type === 'Events'
@@ -643,7 +677,7 @@ function AdminList({
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={`Search ${type.toLowerCase()}â€¦`}
+            placeholder={`Search ${type.toLowerCase()}Ã¢â‚¬Â¦`}
           />
 
           <select aria-label="Sort items" defaultValue="newest">
@@ -657,7 +691,7 @@ function AdminList({
 
         {loading ? (
           <p className="admin-muted">
-            Loading {type.toLowerCase()}â€¦
+            Loading {type.toLowerCase()}Ã¢â‚¬Â¦
           </p>
         ) : !filtered.length ? (
           <div className="admin-empty">
@@ -696,7 +730,7 @@ function AdminList({
                         item.date ||
                         item.album ||
                         item.file_url ||
-                        'â€”'}
+                        'Ã¢â‚¬â€'}
                     </td>
 
                     <td>
@@ -710,9 +744,13 @@ function AdminList({
                     </td>
 
                     <td className="admin-row-actions">
-                      <Link to={editPath(item.id)}>Edit</Link>
-                      <button onClick={() => setDeleting(item)}>
-                        Delete
+                      <Link to={editPath(item.id)} aria-label={`Edit ${item.title || item.name || 'item'}`}>
+                        <Pencil size={15} aria-hidden="true" />
+                        <span>Edit</span>
+                      </Link>
+                      <button type="button" onClick={() => setDeleting(item)}>
+                        <Trash2 size={15} aria-hidden="true" />
+                        <span>Delete</span>
                       </button>
                     </td>
                   </tr>
@@ -748,7 +786,7 @@ function AdminList({
                 disabled={busy}
                 onClick={del}
               >
-                {busy ? 'Deletingâ€¦' : 'Delete'}
+                {busy ? 'Deleting…' : <><Trash2 size={15} aria-hidden="true" /> Delete</>}
               </button>
             </div>
           </div>
@@ -849,7 +887,7 @@ function AdminEditor({ type, load, save, back, fields }) {
 
     setUploading(true);
     setError('');
-    setUploadNote('Uploading securelyâ€¦');
+    setUploadNote('Uploading securelyÃ¢â‚¬Â¦');
 
     try {
       const result =
@@ -940,7 +978,7 @@ function AdminEditor({ type, load, save, back, fields }) {
       />
 
       {loading ? (
-        <p className="admin-muted">Loadingâ€¦</p>
+        <p className="admin-muted">LoadingÃ¢â‚¬Â¦</p>
       ) : (
         <form
           className="admin-editor admin-panel"
@@ -1029,21 +1067,25 @@ function AdminEditor({ type, load, save, back, fields }) {
               className="admin-secondary admin-link-button"
               to={back}
             >
+              <X size={16} aria-hidden="true" />{' '}
               Cancel
             </Link>
 
             <button
               className="admin-primary"
               type="submit"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
               disabled={busy || uploading}
             >
-              {uploading
-                ? 'Uploadingâ€¦'
-                : busy
-                  ? 'Savingâ€¦'
-                  : edit
-                    ? 'Save Changes'
-                    : 'Publish'}
+              {uploading ? (
+                <>Uploading…</>
+              ) : busy ? (
+                <>Saving…</>
+              ) : edit ? (
+                <><Save size={16} aria-hidden="true" /> Save Changes</>
+              ) : (
+                <><Send size={16} aria-hidden="true" /> Publish</>
+              )}
             </button>
           </div>
         </form>
@@ -1220,7 +1262,8 @@ function AdminGallery() {
           className="admin-secondary admin-link-button"
           to="/admin/gallery/bulk"
         >
-          ï¼‹ Bulk Upload
+          <Upload size={16} aria-hidden="true" />{' '}
+          Bulk Upload
         </Link>
       }
     />
@@ -1385,8 +1428,9 @@ function AdminGalleryBulkUpload() {
         title="Bulk Upload Photos"
         subtitle="Upload several pictures into one gallery album. Each picture becomes its own gallery entry."
         action={
-          <Link className="admin-secondary admin-link-button" to="/admin/gallery">
-            â† Back to Gallery
+          <Link className="admin-secondary admin-link-button" to="/admin/gallery" style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+            <ArrowLeft size={16} aria-hidden="true" />
+            Back to Gallery
           </Link>
         }
       />
@@ -1398,7 +1442,7 @@ function AdminGalleryBulkUpload() {
             <input
               value={album}
               onChange={(event) => setAlbum(event.target.value)}
-              placeholder="e.g. Pad A Girl Outreach â€“ December 2026"
+              placeholder="e.g. Pad A Girl Outreach Ã¢â‚¬â€œ December 2026"
               required
               disabled={busy}
             />
@@ -1449,20 +1493,23 @@ function AdminGalleryBulkUpload() {
               <div>
                 <strong>{items.length} selected</strong>
                 <small style={{ display: 'block', color: '#64748b', marginTop: 4 }}>
-                  {uploadedCount} uploaded Â· {pendingCount} remaining
+                  {uploadedCount} uploaded Ã‚Â· {pendingCount} remaining
                 </small>
               </div>
               <button
                 type="button"
                 className="admin-primary"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
                 onClick={uploadAll}
                 disabled={busy || !pendingCount || !album.trim()}
               >
-                {busy
-                  ? `Uploading ${progress.completed} of ${progress.total}â€¦`
-                  : pendingCount
-                    ? `Upload ${pendingCount} Photo(s)`
-                    : 'All Photos Uploaded'}
+                {busy ? (
+                  `Uploading ${progress.completed} of ${progress.total}…`
+                ) : pendingCount ? (
+                  <><Upload size={16} aria-hidden="true" /> Upload {pendingCount} Photo(s)</>
+                ) : (
+                  <><Check size={16} aria-hidden="true" /> All Photos Uploaded</>
+                )}
               </button>
             </div>
 
@@ -1527,9 +1574,9 @@ function AdminGalleryBulkUpload() {
                   </label>
                   <div style={{ marginTop: 8, fontSize: 13 }}>
                     {item.status === 'uploaded' ? (
-                      <span style={{ color: '#087443' }}>âœ“ Uploaded</span>
+                      <span style={{ color: '#087443', display: 'inline-flex', alignItems: 'center', gap: 5 }}><Check size={14} aria-hidden="true" /> Uploaded</span>
                     ) : item.status === 'uploading' ? (
-                      <span>Uploadingâ€¦</span>
+                      <span>UploadingÃ¢â‚¬Â¦</span>
                     ) : item.status === 'failed' ? (
                       <span style={{ color: '#b42318' }}>Failed: {item.itemError}</span>
                     ) : (
@@ -1543,7 +1590,7 @@ function AdminGalleryBulkUpload() {
                       onClick={() => removeItem(item.id)}
                       style={{ marginTop: 10 }}
                     >
-                      Remove
+                      <Trash2 size={15} aria-hidden="true" /> Remove
                     </button>
                   )}
                 </article>
@@ -1569,7 +1616,7 @@ function AdminGalleryBulkUpload() {
               className="admin-primary"
               onClick={() => navigate('/admin/gallery')}
             >
-              Finish
+              <Check size={16} aria-hidden="true" /> Finish
             </button>
           )}
         </div>
@@ -1682,7 +1729,7 @@ function AdminLegalPages() {
         <Notice>{message}</Notice>
 
         {loading ? (
-          <p className="admin-muted">Loading legal contentâ€¦</p>
+          <p className="admin-muted">Loading legal contentÃ¢â‚¬Â¦</p>
         ) : (
           LEGAL_PAGES.map(([key, label]) => (
             <label className="wide" key={key}>
@@ -1715,7 +1762,7 @@ function AdminLegalPages() {
               type="submit"
               disabled={busy}
             >
-              {busy ? 'Savingâ€¦' : 'Save Legal Pages'}
+              {busy ? 'Saving…' : <><Save size={16} aria-hidden="true" /> Save Legal Pages</>}
             </button>
           </div>
         )}
@@ -1899,7 +1946,7 @@ function AdminContactSettings() {
         <Notice>{message}</Notice>
 
         {loading ? (
-          <p className="admin-muted">Loading contact settingsâ€¦</p>
+          <p className="admin-muted">Loading contact settingsÃ¢â‚¬Â¦</p>
         ) : (
           <>
             <div className="admin-panel-head">
@@ -1938,7 +1985,7 @@ function AdminContactSettings() {
                 type="submit"
                 disabled={busy || loading}
               >
-                {busy ? 'Saving Settingsâ€¦' : 'Save Contact Settings'}
+                {busy ? 'Saving…' : <><Save size={16} aria-hidden="true" /> Save Contact Settings</>}
               </button>
             </div>
           </>
@@ -2084,7 +2131,7 @@ function AdminSettings({ user }) {
             <h3>Active session</h3>
 
             <div className="admin-session-item">
-              <span>â—</span>
+              <Circle size={9} fill="currentColor" aria-hidden="true" />
               <div>
                 <strong>This browser</strong>
                 <small>Current admin session</small>
@@ -2099,7 +2146,7 @@ function AdminSettings({ user }) {
                 window.location.href = '/admin/login';
               }}
             >
-              Sign out
+              <LogOut size={16} aria-hidden="true" /> Sign out
             </button>
           </section>
         </aside>
@@ -2179,7 +2226,7 @@ export default function AdminArea() {
   }
 
   if (checking) {
-    return <div className="admin-loading">Checking admin sessionâ€¦</div>;
+    return <div className="admin-loading">Checking admin sessionÃ¢â‚¬Â¦</div>;
   }
 
   if (!user) {
